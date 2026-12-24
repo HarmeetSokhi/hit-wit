@@ -169,3 +169,90 @@ def test_S10_moves_that_do_not_fit_the_current_screen_are_refused(setup, action)
     with pytest.raises(FlowError):
         action(flow)
     assert (flow.screen, flow.topic, flow.level) == before
+
+
+# --- U7: the Result screen -------------------------------------------------
+
+
+def playing(topic="cricket", level=Level.EXPERT) -> Flow:
+    flow = Flow()
+    flow.start()
+    flow.pick_topic(topic)
+    flow.pick_level(level)
+    return flow
+
+
+def test_S14_AC1_a_finished_game_opens_the_result_screen():
+    flow = playing()
+    flow.finish()
+    assert flow.screen is Screen.RESULT
+    assert (flow.topic, flow.level) == ("cricket", Level.EXPERT)
+
+
+def test_S14_AC2_play_again_returns_to_a_game_with_the_same_topic_and_level():
+    flow = playing("science", Level.NOVICE)
+    flow.finish()
+    flow.play_again()
+    assert flow.screen is Screen.GAME
+    assert (flow.topic, flow.level) == ("science", Level.NOVICE)
+
+
+def test_S14_AC3_change_opens_the_main_menu_and_forgets_topic_and_level():
+    flow = playing()
+    flow.finish()
+    flow.change()
+    assert flow.screen is Screen.MENU
+    assert (flow.topic, flow.level) == (None, None)
+
+
+def test_S14_AC4_quit_from_the_result_returns_to_the_intro():
+    flow = playing()
+    flow.finish()
+    flow.exit()
+    assert flow.screen is Screen.INTRO
+    assert (flow.topic, flow.level) == (None, None)
+
+
+def test_S14_the_player_can_go_round_again_after_changing_topic():
+    flow = playing("cricket", Level.NOVICE)
+    flow.finish()
+    flow.change()
+    flow.pick_topic("movies")
+    flow.pick_level(Level.EXPERT)
+    assert (flow.screen, flow.topic, flow.level) == (Screen.GAME, "movies", Level.EXPERT)
+
+
+@pytest.mark.parametrize(
+    "setup,action",
+    [
+        (lambda: Flow(), lambda f: f.finish()),  # on the intro
+        (lambda: _on_menu(), lambda f: f.finish()),  # still choosing
+        (lambda: playing(), lambda f: f.play_again()),  # still playing
+        (lambda: playing(), lambda f: f.change()),
+        (lambda: _on_result(), lambda f: f.finish()),  # already finished
+        (lambda: _on_result(), lambda f: f.back()),  # no way back into a finished game
+        (lambda: _on_result(), lambda f: f.open_help()),
+        (lambda: _on_result(), lambda f: f.pick_topic("cricket")),
+        (lambda: _on_result(), lambda f: f.pick_level(Level.NOVICE)),
+        (lambda: _on_menu(), lambda f: f.play_again()),
+        (lambda: _on_menu(), lambda f: f.change()),
+    ],
+)
+def test_S14_moves_that_do_not_fit_are_refused_and_change_nothing(setup, action):
+    flow = setup()
+    before = (flow.screen, flow.topic, flow.level)
+    with pytest.raises(FlowError):
+        action(flow)
+    assert (flow.screen, flow.topic, flow.level) == before
+
+
+def _on_menu() -> Flow:
+    flow = Flow()
+    flow.start()
+    return flow
+
+
+def _on_result() -> Flow:
+    flow = playing()
+    flow.finish()
+    return flow

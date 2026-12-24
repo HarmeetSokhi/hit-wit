@@ -233,3 +233,28 @@ def test_game_invariants_hold_for_any_sequence_of_guesses(answer, level, guesses
         assert game.result is Result.HITS_OVER
     else:
         assert game.result is None
+
+
+# --- U7: the answer is shown only once the game has ended ------------------
+
+
+def test_S14_AC1_the_answer_is_hidden_while_the_game_is_running():
+    game = Game(entry("Cab"), Level.NOVICE, SETTINGS)
+    assert game.answer is None
+    game.guess("c")
+    assert game.answer is None
+
+
+def test_S14_AC1_the_answer_is_given_when_the_game_is_solved():
+    game = Game(entry("Cab"), Level.NOVICE, SETTINGS)
+    for letter in "cab":
+        game.guess(letter)
+    assert game.answer == "Cab"
+
+
+def test_S14_AC1_the_answer_is_given_when_hits_run_out():
+    game = Game(entry("Ab"), Level.EXPERT, SETTINGS)
+    for letter in "xyzqw":
+        game.guess(letter)
+    assert game.result is Result.HITS_OVER
+    assert game.answer == "Ab"

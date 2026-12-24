@@ -130,6 +130,10 @@ class Game:
         return len(self._hints_shown)
 
     @property
+    def hints_left(self) -> int:
+        return len(self._entry.hints) - self.hints_used
+
+    @property
     def score(self) -> int | None:
         """None while playing. 0 unless Solved. Fixed at the moment the game ends."""
         if self._result is None:
@@ -178,3 +182,8 @@ class Game:
     @property
     def result(self) -> Result | None:
         return self._result
+
+    @property
+    def answer(self) -> str | None:
+        """The full answer, given only once the game has ended."""
+        return self._entry.answer if self._result is not None else None

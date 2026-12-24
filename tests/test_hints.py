@@ -183,3 +183,17 @@ def test_S7_each_extra_hint_never_raises_the_score(first, second):
         finish_with(game, clock, "", elapsed=30)
         scores.append(game.score)
     assert scores[1] <= scores[0]
+
+
+# --- hints_left, for the hint button on the game screen --------------------
+
+
+def test_S8_AC2_hints_left_counts_down_from_the_hints_the_answer_has():
+    game, _ = new_game()
+    assert game.hints_left == 2
+    game.use_hint()
+    assert game.hints_left == 1
+    game.use_hint()
+    assert game.hints_left == 0
+    game.use_hint()
+    assert game.hints_left == 0

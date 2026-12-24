@@ -15,6 +15,7 @@ class Screen(Enum):
     MENU = "menu"
     LEVEL = "level"
     GAME = "game"
+    RESULT = "result"
     HELP = "help"
 
 
@@ -75,6 +76,23 @@ class Flow:
         self._require(Screen.LEVEL, "pick a level")
         self.level = level
         self.screen = Screen.GAME
+
+    def finish(self) -> None:
+        """The game has ended (solved, out of hits, or out of time): show the result."""
+        self._require(Screen.GAME, "finish a game")
+        self.screen = Screen.RESULT
+
+    def play_again(self) -> None:
+        """Another game with the same topic and level."""
+        self._require(Screen.RESULT, "play again")
+        self.screen = Screen.GAME
+
+    def change(self) -> None:
+        """Pick a different topic or level: back to the menu."""
+        self._require(Screen.RESULT, "change topic or level")
+        self.topic = None
+        self.level = None
+        self.screen = Screen.MENU
 
     def open_help(self) -> None:
         self._require(Screen.MENU, "open Help")

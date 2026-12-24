@@ -72,7 +72,7 @@ As a player, I want a live countdown so I feel the pressure.
 | S6-AC1 | The clock starts at 120 seconds when the game starts and counts down from the time given to the core. | FR-12 |
 | S6-AC2 | Seconds left never goes below 0. | FR-12 |
 | S6-AC3 | A guess made when 0 seconds are left is rejected, and the result is Time Over. | FR-12, 14 |
-| S6-AC4 | While the game runs, the clock depends only on the start timestamp and the current time. When the game ends, seconds left stays fixed at that moment. Rebuilding the game from the same start timestamp gives the same seconds left (so a refresh does not reset it). | FR-12 |
+| S6-AC4 | While the game runs, the clock depends only on the start timestamp and the current time. When the game ends, seconds left stays fixed at that moment. Rebuilding the game from the same start timestamp gives the same seconds left. Version 1 does not use this for refreshes (ADR 0007). | FR-12 |
 | S6-AC5 | The clock cannot be paused or restarted in the same game. | FR-12 |
 
 ### S7 Score
@@ -156,7 +156,7 @@ As a player, I want a clear screen to play on.
 |---|---|---|
 | S13-AC1 | The screen shows the topic, the level, the blocks, the Alphabet Box, the clock, the hint bulb and the Correct, Miss and Hits Left counters. | FR-7 to 13 |
 | S13-AC2 | The clock updates about once a second without the player doing anything. | FR-12 |
-| S13-AC3 | A browser refresh keeps the same game and the same seconds left. | FR-12 |
+| S13-AC3 | A browser refresh ends the game and returns to the Intro. The game is not kept in the URL (ADR 0007). | FR-12 |
 | S13-AC4 | Pressing the hint bulb shows the next hint and the screen shows the hint cost. | FR-13 |
 | S13-AC5 | When the clock reaches 0, the screen moves to the Result without any click. | FR-14 |
 

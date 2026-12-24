@@ -1,0 +1,250 @@
+"""U7 smoke tests. Seam: the real Streamlit app, driven with AppTest, a fake clock and fixed words."""
+import string
+
+import pytest
+from helpers import FakeClock, button_keys, click, metrics, open_app, page_text
+
+import hitwit.ui as ui
+from hitwit.words import Entry, Topic
+
+
+def words(*answers: str) -> Topic:
+    return Topic("T", tuple(Entry(a, ("h one", "h two")) for a in answers))
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    fake = FakeClock()
+    monkeypatch.setattr(ui, "_now", fake)
+    return fake
+
+
+@pytest.fixture
+def one_answer(monkeypatch):
+    """Every topic holds the single answer 'Ab', so a game is fully predictable."""
+    topics = {key: words("Ab") for key in ("cricket", "science", "movies")}
+    monkeypatch.setattr(ui, "_load_topics", lambda: topics)
+
+
+def start_game(topic="cricket", level="novice"):
+    at = open_app()
+    for key in ("start", f"topic_{topic}", f"level_{level}"):
+        click(at, key)
+    return at
+
+
+# --- The game screen (S13) -------------------------------------------------
+
+
+def test_S13_AC1_the_game_screen_shows_the_topic_level_counters_and_clock(clock, one_answer):
+    at = start_game("cricket", "novice")
+    assert "Cricket - Novice" in page_text(at)
+    assert metrics(at) == {"Correct": "0", "Miss": "0", "Hits left": "8"}  # "Ab": 2 + 6
+    assert "Time left: 120 seconds" in page_text(at)
+    assert {"hint", "exit"} <= button_keys(at)
+
+
+def test_S13_AC1_the_game_screen_draws_the_blocks_the_clock_and_the_bulb(clock, one_answer):
+    at = start_game()
+    assert [el.type for el in at.main].count("image") == 3
+
+
+def test_S13_AC1_novice_shows_all_twenty_six_letters(clock, one_answer):
+    at = start_game(level="novice")
+    letters = {k for k in button_keys(at) if k.startswith("letter_")}
+    assert letters == {f"letter_{c}" for c in string.ascii_uppercase}
+    assert not {"scroll_left", "scroll_right"} & button_keys(at)
+
+
+def test_S13_AC1_a_correct_guess_updates_the_counters_and_disables_the_letter(clock, one_answer):
+    at = click(start_game(), "letter_A")
+    assert metrics(at) == {"Correct": "1", "Miss": "0", "Hits left": "7"}
+    assert at.button(key="letter_A").disabled
+    assert not at.button(key="letter_B").disabled
+
+
+def test_S13_AC1_a_wrong_guess_counts_as_a_miss(clock, one_answer):
+    at = click(start_game(), "letter_Z")
+    assert metrics(at) == {"Correct": "0", "Miss": "1", "Hits left": "7"}
+
+
+def test_S13_AC2_the_clock_text_follows_the_time_that_has_gone(clock, one_answer):
+    at = start_game()
+    clock.advance(30)
+    at = click(at, "letter_Z")
+    assert "Time left: 90 seconds" in page_text(at)
+
+
+def test_S13_AC2_the_clock_text_says_one_second_in_the_singular(clock, one_answer):
+    at = start_game()
+    clock.advance(119)
+    at = click(at, "letter_Z")
+    assert "Time left: 1 second" in page_text(at)
+    assert "1 seconds" not in page_text(at)
+
+
+# --- Expert scrolling (S9 in the real app) ---------------------------------
+
+
+def test_S9_AC2_expert_shows_six_letters_and_two_scroll_buttons(clock, one_answer):
+    at = start_game(level="expert")
+    letters = {k for k in button_keys(at) if k.startswith("letter_")}
+    assert letters == {f"letter_{c}" for c in "ABCDEF"}
+    assert at.button(key="scroll_left").disabled
+    assert not at.button(key="scroll_right").disabled
+
+
+def test_S9_AC3_scrolling_right_moves_the_window_by_one_letter(clock, one_answer):
+    at = click(start_game(level="expert"), "scroll_right")
+    letters = {k for k in button_keys(at) if k.startswith("letter_")}
+    assert letters == {f"letter_{c}" for c in "BCDEFG"}
+    assert not at.button(key="scroll_left").disabled
+    at = click(at, "scroll_left")
+    assert {k for k in button_keys(at) if k.startswith("letter_")} == {
+        f"letter_{c}" for c in "ABCDEF"
+    }
+
+
+def test_S9_AC5_a_guessed_letter_stays_disabled_after_scrolling_away_and_back(clock, one_answer):
+    at = click(start_game(level="expert"), "letter_A")
+    at = click(at, "scroll_right")  # A is now outside the window
+    at = click(at, "scroll_left")
+    assert at.button(key="letter_A").disabled
+
+
+# --- Hints (S8 in the real app) --------------------------------------------
+
+
+def test_S8_AC1_the_hint_button_shows_the_hints_one_at_a_time(clock, one_answer):
+    at = start_game()
+    assert "100" in at.button(key="hint").label  # the cost is visible before pressing
+    at = click(at, "hint")
+    assert [i.value for i in at.info] == ["h one"]
+    at = click(at, "hint")
+    assert [i.value for i in at.info] == ["h one", "h two"]
+    assert at.button(key="hint").disabled
+
+
+def test_S8_AC3_each_hint_lowers_the_final_score(clock, one_answer):
+    at = start_game()
+    click(at, "hint")
+    click(at, "letter_A")
+    click(at, "letter_B")
+    # 500 + 6 hits x 50 + 120 seconds x 10 - 1 hint x 100
+    assert "SCORE: 1900" in page_text(at)
+
+
+# --- Results (S14) ---------------------------------------------------------
+
+
+def test_S14_AC1_solving_shows_you_did_it_the_answer_and_the_score(clock, one_answer):
+    at = start_game()
+    click(at, "letter_A")
+    click(at, "letter_B")
+    text = page_text(at)
+    assert "YOU DID IT" in text
+    assert "The answer was: **Ab**" in text
+    assert "SCORE: 2000" in text  # 500 + 6 x 50 + 120 x 10
+
+
+def test_S14_AC1_expert_doubles_the_score(clock, one_answer):
+    at = start_game(level="expert")
+    click(at, "letter_A")
+    click(at, "letter_B")
+    assert "SCORE: 3700" in page_text(at)  # (500 + 3 x 50 + 120 x 10) x 2
+
+
+def test_S14_AC1_running_out_of_hits_shows_hits_over_and_a_zero_score(clock, one_answer):
+    at = start_game(level="expert")  # "Ab": 5 hits
+    for key in ("letter_C", "letter_D", "letter_E", "letter_F", "scroll_right", "letter_G"):
+        click(at, key)
+    text = page_text(at)
+    assert "HITS OVER" in text
+    assert "The answer was: **Ab**" in text
+    assert "SCORE: 0" in text
+
+
+def test_S14_AC1_a_guess_after_the_time_is_up_shows_time_over(clock, one_answer):
+    at = start_game()
+    clock.advance(500)
+    click(at, "letter_A")
+    text = page_text(at)
+    assert "TIME OVER" in text
+    assert "SCORE: 0" in text
+
+
+def test_S13_AC5_the_game_moves_to_the_result_without_any_click_when_time_is_up(clock, one_answer):
+    at = start_game()
+    clock.advance(500)
+    at.run()
+    assert not at.exception
+    assert "TIME OVER" in page_text(at)
+
+
+def test_S14_AC2_play_again_starts_a_fresh_game_with_the_same_topic_and_level(clock, one_answer):
+    at = start_game("science", "expert")
+    click(at, "letter_A")
+    click(at, "letter_B")
+    at = click(at, "play_again")
+    text = page_text(at)
+    assert "T - Expert" not in text  # the header uses the menu label, not the file's topic name
+    assert "Science - Expert" in text
+    assert metrics(at) == {"Correct": "0", "Miss": "0", "Hits left": "5"}
+
+
+def test_S14_AC3_change_topic_or_level_opens_the_main_menu(clock, one_answer):
+    at = start_game()
+    click(at, "letter_A")
+    click(at, "letter_B")
+    at = click(at, "change")
+    assert "Main Menu" in page_text(at)
+
+
+def test_S14_AC4_quit_returns_to_the_intro(clock, one_answer):
+    at = start_game()
+    click(at, "letter_A")
+    click(at, "letter_B")
+    at = click(at, "quit")
+    assert button_keys(at) == {"start"}
+
+
+def test_S14_the_result_screen_offers_exactly_three_choices(clock, one_answer):
+    at = start_game()
+    click(at, "letter_A")
+    click(at, "letter_B")
+    assert button_keys(at) == {"play_again", "change", "quit"}
+
+
+def test_S14_AC2_play_again_gives_a_different_answer_while_the_list_lasts(monkeypatch, clock):
+    topics = {"cricket": words("Ab", "Cd")}
+    monkeypatch.setattr(ui, "_load_topics", lambda: topics)
+
+    def play_to_result(at) -> str:
+        for letter in string.ascii_uppercase:
+            if "play_again" in button_keys(at):
+                break
+            click(at, f"letter_{letter}")
+        text = page_text(at)
+        return next(line for line in text.splitlines() if line.startswith("The answer was"))
+
+    at = start_game()
+    first = play_to_result(at)
+    click(at, "play_again")
+    second = play_to_result(at)
+    assert first != second
+    assert {first, second} == {"The answer was: **Ab**", "The answer was: **Cd**"}
+
+
+def test_S14_a_new_game_after_a_result_starts_with_a_full_clock(clock, one_answer):
+    at = start_game()
+    clock.advance(40)
+    click(at, "letter_A")
+    click(at, "letter_B")
+    click(at, "play_again")
+    assert "Time left: 120 seconds" in page_text(at)
+
+
+def test_S10_AC3_exit_during_a_game_returns_to_the_intro(clock, one_answer):
+    at = start_game()
+    click(at, "exit")
+    assert button_keys(at) == {"start"}

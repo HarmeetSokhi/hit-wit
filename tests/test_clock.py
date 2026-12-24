@@ -169,3 +169,12 @@ def test_seconds_left_is_always_a_whole_number_between_zero_and_the_limit(elapse
     clock.advance(elapsed)
     assert isinstance(game.seconds_left, int)
     assert 0 <= game.seconds_left <= SETTINGS.clock_seconds
+
+
+def test_S14_AC1_the_answer_is_given_when_time_runs_out():
+    game, clock = new_game("Ab")
+    assert game.answer is None
+    clock.advance(500)
+    game.check_time()
+    assert game.result is Result.TIME_OVER
+    assert game.answer == "Ab"

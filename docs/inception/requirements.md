@@ -24,7 +24,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | FR-9 | A guess reveals every matching block. A letter cannot be guessed twice. |
 | FR-10 | Every guess uses one hit, right or wrong. The screen shows Correct, Miss and Hits Left. |
 | FR-11 | Hits at the start: answer length plus 6 (Novice) or plus 3 (Expert). Answer length counts letters A-Z only. |
-| FR-12 | The clock starts when the puzzle appears and counts down from 120 seconds. It updates live and cannot be paused. A browser refresh does not reset it. |
+| FR-12 | The clock starts when the puzzle appears and counts down from 120 seconds. It updates live and cannot be paused. A browser refresh ends the game (ADR 0007). |
 | FR-13 | The hint button shows Hint 1, then Hint 2. A shown hint stays on screen. |
 
 ### Results and score
