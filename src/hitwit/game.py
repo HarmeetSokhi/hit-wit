@@ -57,7 +57,7 @@ class Game:
         # Passing started_at lets the UI rebuild a game after a browser refresh.
         self._started_at = clock() if started_at is None else started_at
         self._seconds_left_at_end: int | None = None
-        self._hints_used = 0  # U4 adds the way to use hints
+        self._hints_shown: tuple[str, ...] = ()
         self._letters = frozenset(ch.upper() for ch in entry.answer if _is_letter(ch))
         margin = (
             settings.hit_margin_novice
@@ -112,9 +112,22 @@ class Game:
         remaining = self._settings.clock_seconds - (self._clock() - self._started_at)
         return max(0, min(self._settings.clock_seconds, math.floor(remaining)))
 
+    def use_hint(self) -> str | None:
+        """Show the next hint. Returns None when none is left or the game has ended."""
+        self.check_time()
+        if self._result is not None or self.hints_used >= len(self._entry.hints):
+            return None
+        hint = self._entry.hints[self.hints_used]
+        self._hints_shown = self._hints_shown + (hint,)
+        return hint
+
+    @property
+    def hints_shown(self) -> tuple[str, ...]:
+        return self._hints_shown
+
     @property
     def hints_used(self) -> int:
-        return self._hints_used
+        return len(self._hints_shown)
 
     @property
     def score(self) -> int | None:
@@ -128,7 +141,7 @@ class Game:
             s.base_score
             + s.points_per_hit_left * self._hits_left
             + s.points_per_second_left * self.seconds_left
-            - s.hint_cost * self._hints_used
+            - s.hint_cost * self.hints_used
         )
         multiplier = s.expert_multiplier if self._level is Level.EXPERT else 1
         return max(0, points) * multiplier
