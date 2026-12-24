@@ -36,7 +36,7 @@ class GuessVerdict(Enum):
     GAME_OVER = "game_over"
 
 
-def _is_letter(ch: str) -> bool:
+def is_letter(ch: str) -> bool:
     """True for one ASCII letter A-Z or a-z. Accented and wide letters do not count."""
     return len(ch) == 1 and ch.isascii() and ch.isalpha()
 
@@ -58,13 +58,13 @@ class Game:
         self._started_at = clock() if started_at is None else started_at
         self._seconds_left_at_end: int | None = None
         self._hints_shown: tuple[str, ...] = ()
-        self._letters = frozenset(ch.upper() for ch in entry.answer if _is_letter(ch))
+        self._letters = frozenset(ch.upper() for ch in entry.answer if is_letter(ch))
         margin = (
             settings.hit_margin_novice
             if level is Level.NOVICE
             else settings.hit_margin_expert
         )
-        letter_count = sum(1 for ch in entry.answer if _is_letter(ch))
+        letter_count = sum(1 for ch in entry.answer if is_letter(ch))
         self._hits_left = letter_count + margin
         self._guessed: frozenset[str] = frozenset()
         self._correct = 0
@@ -80,7 +80,7 @@ class Game:
         self.check_time()
         if self._result is not None:
             return GuessVerdict.GAME_OVER
-        if not _is_letter(letter):
+        if not is_letter(letter):
             return GuessVerdict.INVALID
         letter = letter.upper()
         if letter in self._guessed:
@@ -155,7 +155,7 @@ class Game:
     @property
     def blocks(self) -> tuple[Block, ...]:
         return tuple(
-            Block(char=ch, revealed=(not _is_letter(ch)) or ch.upper() in self._guessed)
+            Block(char=ch, revealed=(not is_letter(ch)) or ch.upper() in self._guessed)
             for ch in self._entry.answer
         )
 

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from hitwit.art import target_svg
 from hitwit.flow import MENU_ITEMS, Flow, MenuItem, Screen
 from hitwit.game import Level
 from hitwit.helptext import help_sections
@@ -38,6 +39,7 @@ def _label_for(key: str) -> str:
 
 def _intro(flow: Flow) -> None:
     st.title("HIT WIT")
+    st.image(target_svg(), width="stretch")
     st.caption("A word puzzle across different fields of interest.")
     st.button("Start", key="start", on_click=flow.start)
 

@@ -134,3 +134,12 @@ def test_S10_AC3_exit_during_a_game_returns_to_the_intro_and_forgets_it():
     click(at, "start")
     click(at, "topic_science")  # a fresh path: no leftover level
     assert "level_novice" in button_keys(at)
+
+
+# --- Artwork on the Intro (S10-AC1) ----------------------------------------
+
+
+def test_S10_AC1_the_intro_shows_the_dart_target_picture():
+    at = open_app()
+    types = {el.type for el in at.main}
+    assert "image" in types, types
