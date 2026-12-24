@@ -1,0 +1,20 @@
+{
+  "topic": "Serials",
+  "entries": [
+    {"answer": "Friends", "hints": ["Six pals in New York", "Central Perk is their coffee house"]},
+    {"answer": "Breaking Bad", "hints": ["A chemistry teacher turns to crime", "Walter White becomes Heisenberg"]},
+    {"answer": "Game of Thrones", "hints": ["Based on A Song of Ice and Fire", "Winter is coming"]},
+    {"answer": "Sherlock", "hints": ["Modern detective drama", "Set at 221B Baker Street"]},
+    {"answer": "The Office", "hints": ["Workplace mockumentary", "Set at the Dunder Mifflin paper company"]},
+    {"answer": "Stranger Things", "hints": ["Kids face a world called the Upside Down", "Eleven has telekinetic powers"]},
+    {"answer": "Seinfeld", "hints": ["A show about nothing", "Jerry and George live in New York"]},
+    {"answer": "Money Heist", "hints": ["Spanish heist drama", "Robbers wear Dali masks and red suits"]},
+    {"answer": "Mahabharat", "hints": ["Epic serial about the Kurukshetra war", "Aired on Doordarshan in 1988"]},
+    {"answer": "Malgudi Days", "hints": ["Based on stories by R. K. Narayan", "Set in a fictional South Indian town"]},
+    {"answer": "Hum Log", "hints": ["India's first soap opera", "Aired on Doordarshan from 1984"]},
+    {"answer": "Ramayan", "hints": ["Epic serial by Ramanand Sagar", "The story of Rama, Sita and Ravana"]},
+    {"answer": "Doctor Who", "hints": ["British science fiction series", "A Time Lord travels in the TARDIS"]},
+    {"answer": "The Simpsons", "hints": ["Longest-running American animated series", "A family from Springfield"]},
+    {"answer": "Chernobyl", "hints": ["HBO miniseries from 2019", "About a nuclear disaster in 1986"]}
+  ]
+}

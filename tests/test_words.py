@@ -1,0 +1,119 @@
+"""S2-AC1, AC2, AC6: word data files. Seam: load_topic(path), load_all_topics(dir)."""
+import json
+from pathlib import Path
+
+import pytest
+
+from hitwit.words import WordsError, load_all_topics, load_topic
+
+ROOT = Path(__file__).resolve().parents[1]
+SHIPPED_TOPICS = {
+    "serials",
+    "advertisements",
+    "cricket",
+    "players",
+    "miscellaneous",
+    "computers",
+    "science",
+    "movies",
+}
+
+
+def write_topic(tmp_path: Path, data, name="cricket.json") -> Path:
+    p = tmp_path / name
+    p.write_text(data if isinstance(data, str) else json.dumps(data))
+    return p
+
+
+def good(answer="Sachin Tendulkar", hints=("Master Blaster", "Number 10")):
+    return {"answer": answer, "hints": list(hints)}
+
+
+def test_S2_AC1_loads_entries(tmp_path):
+    p = write_topic(tmp_path, {"topic": "Cricket", "entries": [good(), good("Wicket")]})
+    topic = load_topic(p)
+    assert topic.name == "Cricket"
+    assert [e.answer for e in topic.entries] == ["Sachin Tendulkar", "Wicket"]
+    assert topic.entries[0].hints == ("Master Blaster", "Number 10")
+
+
+@pytest.mark.parametrize(
+    "bad_entry,reason",
+    [
+        ({"answer": "Wicket", "hints": ["only one"]}, "hints"),
+        ({"answer": "Wicket", "hints": ["a", "b", "c"]}, "hints"),
+        ({"answer": "Wicket"}, "hints"),
+        ({"answer": "Wicket", "hints": ["a", ""]}, "hints"),
+        ({"answer": "Wicket", "hints": ["a", 5]}, "hints"),
+        ({"hints": ["a", "b"]}, "answer"),
+        ({"answer": "", "hints": ["a", "b"]}, "answer"),
+        ({"answer": "123 !!", "hints": ["a", "b"]}, "letter"),
+        ({"answer": 42, "hints": ["a", "b"]}, "answer"),
+    ],
+)
+def test_S2_AC2_bad_entry_is_rejected_with_file_and_position(tmp_path, bad_entry, reason):
+    p = write_topic(tmp_path, {"topic": "Cricket", "entries": [good(), bad_entry]})
+    with pytest.raises(WordsError) as err:
+        load_topic(p)
+    message = str(err.value)
+    assert "cricket.json" in message
+    assert "entry 2" in message
+    assert reason in message
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        "not json at all",
+        {"entries": [good()]},
+        {"topic": "Cricket"},
+        {"topic": "Cricket", "entries": []},
+        {"topic": "Cricket", "entries": "nope"},
+        ["a", "list"],
+    ],
+)
+def test_S2_AC2_bad_file_shape_is_rejected(tmp_path, data):
+    with pytest.raises(WordsError, match="cricket.json"):
+        load_topic(write_topic(tmp_path, data))
+
+
+def test_S2_AC2_missing_file_is_a_clear_error(tmp_path):
+    with pytest.raises(WordsError, match="nothing.json"):
+        load_topic(tmp_path / "nothing.json")
+
+
+def test_S2_AC1_load_all_topics_keys_by_file_name(tmp_path):
+    write_topic(tmp_path, {"topic": "Cricket", "entries": [good()]}, "cricket.json")
+    write_topic(tmp_path, {"topic": "Science", "entries": [good("Atom")]}, "science.json")
+    topics = load_all_topics(tmp_path)
+    assert set(topics) == {"cricket", "science"}
+    assert topics["science"].name == "Science"
+
+
+def test_S2_AC2_load_all_topics_fails_when_any_file_is_bad(tmp_path):
+    write_topic(tmp_path, {"topic": "Cricket", "entries": [good()]}, "cricket.json")
+    write_topic(tmp_path, "{broken", "science.json")
+    with pytest.raises(WordsError, match="science.json"):
+        load_all_topics(tmp_path)
+
+
+def test_S2_AC6_shipped_hints_do_not_give_the_answer_away():
+    topics = load_all_topics(ROOT / "data" / "words")
+    for key, topic in topics.items():
+        for entry in topic.entries:
+            for hint in entry.hints:
+                assert entry.answer.lower() not in hint.lower(), (key, entry.answer, hint)
+
+
+def test_S2_AC6_shipped_answers_are_unique_within_a_topic():
+    topics = load_all_topics(ROOT / "data" / "words")
+    for key, topic in topics.items():
+        answers = [e.answer.lower() for e in topic.entries]
+        assert len(answers) == len(set(answers)), key
+
+
+def test_S2_AC6_shipped_data_has_all_eight_topics_with_answers():
+    topics = load_all_topics(ROOT / "data" / "words")
+    assert set(topics) == SHIPPED_TOPICS
+    for key, topic in topics.items():
+        assert len(topic.entries) >= 1, key

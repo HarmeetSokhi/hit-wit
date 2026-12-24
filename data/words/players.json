@@ -1,0 +1,20 @@
+{
+  "topic": "Players",
+  "entries": [
+    {"answer": "Sachin Tendulkar", "hints": ["Nicknamed the Master Blaster", "Scored 100 international centuries"]},
+    {"answer": "Virat Kohli", "hints": ["Indian batter nicknamed Chiku", "Plays for Royal Challengers Bengaluru in the IPL"]},
+    {"answer": "MS Dhoni", "hints": ["Known as Captain Cool", "Led India to the 2011 World Cup title"]},
+    {"answer": "Kapil Dev", "hints": ["Captain of India's 1983 World Cup winning team", "Nicknamed the Haryana Hurricane"]},
+    {"answer": "Sunil Gavaskar", "hints": ["First batter to score 10,000 Test runs", "Nicknamed Sunny"]},
+    {"answer": "Rahul Dravid", "hints": ["Known as The Wall", "Later became India's head coach"]},
+    {"answer": "Sourav Ganguly", "hints": ["Nicknamed Dada", "Waved his shirt at Lord's in 2002"]},
+    {"answer": "Anil Kumble", "hints": ["Indian leg spinner", "Took all 10 wickets in a Test innings"]},
+    {"answer": "Don Bradman", "hints": ["Australian batting great from the 1930s and 40s", "Test batting average of 99.94"]},
+    {"answer": "Shane Warne", "hints": ["Australian leg spinner", "Bowled the Ball of the Century in 1993"]},
+    {"answer": "Brian Lara", "hints": ["West Indian left-hander from Trinidad", "Scored 400 not out in a Test"]},
+    {"answer": "Ricky Ponting", "hints": ["Nicknamed Punter", "Captained Australia to the 2003 and 2007 World Cups"]},
+    {"answer": "Jacques Kallis", "hints": ["South African all-rounder", "Scored over 10,000 runs and took over 250 wickets in Tests"]},
+    {"answer": "Rohit Sharma", "hints": ["Nicknamed the Hitman", "Has three double centuries in one-day internationals"]},
+    {"answer": "Muttiah Muralitharan", "hints": ["Sri Lankan off spinner", "Holds the record of 800 Test wickets"]}
+  ]
+}

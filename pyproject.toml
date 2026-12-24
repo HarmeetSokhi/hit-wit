@@ -1,0 +1,23 @@
+[project]
+name = "hitwit"
+version = "0.1.0"
+description = "HIT-WIT: a word-guessing game, recreated from a school project."
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "hypothesis>=6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hitwit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

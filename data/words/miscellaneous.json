@@ -1,0 +1,20 @@
+{
+  "topic": "Miscellaneous",
+  "entries": [
+    {"answer": "Mount Everest", "hints": ["The highest mountain above sea level", "Sits on the border of Nepal and Tibet"]},
+    {"answer": "Sahara", "hints": ["The largest hot desert", "Covers much of North Africa"]},
+    {"answer": "Mona Lisa", "hints": ["Painted by Leonardo da Vinci", "Hangs in the Louvre"]},
+    {"answer": "Taj Mahal", "hints": ["A white marble tomb in Agra", "Built by Shah Jahan for Mumtaz Mahal"]},
+    {"answer": "Eiffel Tower", "hints": ["An iron landmark of Paris", "Built for the 1889 World's Fair"]},
+    {"answer": "Antarctica", "hints": ["The coldest continent", "Home to the South Pole"]},
+    {"answer": "Nile", "hints": ["Often called the longest river", "Flows north through Egypt"]},
+    {"answer": "Olympics", "hints": ["Held every four years", "Began in ancient Greece"]},
+    {"answer": "Rainbow", "hints": ["Seven colours in the sky", "Appears when sun shines through rain"]},
+    {"answer": "Kangaroo", "hints": ["An Australian marsupial", "Carries its baby in a pouch"]},
+    {"answer": "Chess", "hints": ["A board game with 64 squares", "Has kings, queens, rooks and bishops"]},
+    {"answer": "Pacific Ocean", "hints": ["The largest ocean on Earth", "Lies between Asia and the Americas"]},
+    {"answer": "Great Wall", "hints": ["An ancient barrier", "Stretches thousands of kilometres across northern China"]},
+    {"answer": "Diamond", "hints": ["The hardest natural material", "A crystal form of pure carbon"]},
+    {"answer": "Giraffe", "hints": ["The tallest land animal", "Has a very long neck"]}
+  ]
+}

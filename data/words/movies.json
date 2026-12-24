@@ -1,0 +1,20 @@
+{
+  "topic": "Movies",
+  "entries": [
+    {"answer": "Sholay", "hints": ["A 1975 Hindi action adventure", "Jai and Veeru fight the dacoit Gabbar Singh"]},
+    {"answer": "Lagaan", "hints": ["Villagers play cricket against British officers", "An Aamir Khan film nominated for an Oscar"]},
+    {"answer": "Titanic", "hints": ["A 1997 film by James Cameron", "Jack and Rose on a doomed ship"]},
+    {"answer": "Avatar", "hints": ["James Cameron's blue-skinned science fiction epic", "Set on the moon Pandora"]},
+    {"answer": "Inception", "hints": ["A Christopher Nolan film about dreams within dreams", "Stars Leonardo DiCaprio"]},
+    {"answer": "The Godfather", "hints": ["A 1972 crime saga", "Marlon Brando plays Vito Corleone"]},
+    {"answer": "Jurassic Park", "hints": ["Cloned dinosaurs run wild", "Directed by Steven Spielberg in 1993"]},
+    {"answer": "Star Wars", "hints": ["A space opera created by George Lucas", "Luke Skywalker faces Darth Vader"]},
+    {"answer": "Forrest Gump", "hints": ["Life is like a box of chocolates", "Tom Hanks plays a kind man who runs across America"]},
+    {"answer": "Mughal-E-Azam", "hints": ["A 1960 historical epic", "The story of Prince Salim and Anarkali"]},
+    {"answer": "Mother India", "hints": ["A 1957 film nominated for an Oscar", "Nargis plays a woman who raises her sons alone"]},
+    {"answer": "3 Idiots", "hints": ["Aamir Khan plays Rancho", "A college comedy about engineering students"]},
+    {"answer": "Dangal", "hints": ["Based on the wrestler Mahavir Phogat", "An Aamir Khan film about his daughters Geeta and Babita"]},
+    {"answer": "Gladiator", "hints": ["A Roman general turned slave", "Russell Crowe stars in this 2000 film"]},
+    {"answer": "Dilwale Dulhania Le Jayenge", "hints": ["Shah Rukh Khan and Kajol's 1995 romance", "Ran at Maratha Mandir in Mumbai for over 20 years"]}
+  ]
+}

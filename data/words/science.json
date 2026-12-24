@@ -1,0 +1,20 @@
+{
+  "topic": "Science",
+  "entries": [
+    {"answer": "Photosynthesis", "hints": ["How plants make food", "Uses sunlight, water and carbon dioxide"]},
+    {"answer": "Gravity", "hints": ["Pulls objects towards each other", "Isaac Newton linked it to a falling apple"]},
+    {"answer": "Oxygen", "hints": ["The gas we need to breathe", "Symbol O, atomic number 8"]},
+    {"answer": "Atom", "hints": ["The smallest unit of an element", "Has a nucleus with electrons around it"]},
+    {"answer": "Neutron", "hints": ["A particle with no charge", "Found in the nucleus beside protons"]},
+    {"answer": "Volcano", "hints": ["A mountain that erupts", "Throws out lava and ash"]},
+    {"answer": "Eclipse", "hints": ["One body blocks the light from another", "Can be solar or lunar"]},
+    {"answer": "Magnet", "hints": ["Attracts iron", "Has a north and a south pole"]},
+    {"answer": "Thermometer", "hints": ["Measures temperature", "Often a glass tube with a thin line of liquid"]},
+    {"answer": "Telescope", "hints": ["Brings distant stars closer", "Galileo pointed one at the sky in 1609"]},
+    {"answer": "Vaccine", "hints": ["Trains the immune system", "Edward Jenner made the first one, against smallpox"]},
+    {"answer": "Chlorophyll", "hints": ["The green pigment in leaves", "Captures light for making food"]},
+    {"answer": "Galaxy", "hints": ["A huge system of stars", "The Milky Way is ours"]},
+    {"answer": "Evaporation", "hints": ["A liquid turning into vapour", "How puddles dry up"]},
+    {"answer": "Microscope", "hints": ["Makes tiny things visible", "Used to look at cells"]}
+  ]
+}

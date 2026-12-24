@@ -1,0 +1,19 @@
+# HIT-WIT settings. Every tunable number lives here (S1, ADR 0004, ADR 0005).
+
+# Seconds allowed for one game.
+clock_seconds = 120
+
+# Extra hits on top of the answer length (ADR 0003).
+hit_margin_novice = 6
+hit_margin_expert = 3
+
+# Score = base + per_hit_left * hits_left + per_second_left * seconds_left
+#         - hint_cost * hints_used, never below 0, times expert_multiplier on Expert.
+base_score = 500
+points_per_hit_left = 50
+points_per_second_left = 10
+hint_cost = 100
+expert_multiplier = 2
+
+# Letters visible at once in the Expert Alphabet Box.
+expert_window_size = 6

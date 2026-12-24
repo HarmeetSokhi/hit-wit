@@ -1,0 +1,20 @@
+{
+  "topic": "Advertisements",
+  "entries": [
+    {"answer": "Nike", "hints": ["Its tagline is Just Do It", "A swoosh is its logo"]},
+    {"answer": "McDonald's", "hints": ["I'm lovin' it", "Golden arches"]},
+    {"answer": "Amul", "hints": ["The Taste of India", "Famous for its utterly butterly girl"]},
+    {"answer": "Coca-Cola", "hints": ["Red cans and a polar bear in its ads", "A fizzy drink first sold in Atlanta"]},
+    {"answer": "Apple", "hints": ["Think different", "Its logo is a bitten fruit"]},
+    {"answer": "Vodafone", "hints": ["Its ZooZoo ads were a hit in India", "A British telecom company"]},
+    {"answer": "Fevicol", "hints": ["An adhesive known for funny ads", "Made by Pidilite"]},
+    {"answer": "Surf Excel", "hints": ["Daag achhe hain", "A detergent that says stains are good"]},
+    {"answer": "Parle-G", "hints": ["A glucose biscuit with a child on the wrapper", "One of India's best-selling biscuits"]},
+    {"answer": "Maggi", "hints": ["Two-minute noodles", "Made by Nestle"]},
+    {"answer": "Lays", "hints": ["Bet you can't eat just one", "A brand of potato chips"]},
+    {"answer": "KFC", "hints": ["Finger lickin' good", "Founded by Colonel Sanders"]},
+    {"answer": "Pepsi", "hints": ["Yeh Dil Maange More", "Rival of a famous red cola"]},
+    {"answer": "Titan", "hints": ["A watch brand from the Tata group", "Its sub-brand is Fastrack"]},
+    {"answer": "Cadbury", "hints": ["Kuch meetha ho jaye", "Chocolate in a purple wrapper"]}
+  ]
+}

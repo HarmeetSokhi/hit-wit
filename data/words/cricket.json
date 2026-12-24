@@ -1,0 +1,20 @@
+{
+  "topic": "Cricket",
+  "entries": [
+    {"answer": "Wicket", "hints": ["Three stumps and two bails", "What a bowler tries to take"]},
+    {"answer": "Googly", "hints": ["A deceptive spin delivery", "Turns the opposite way to a normal leg break"]},
+    {"answer": "Yorker", "hints": ["A delivery aimed at the batter's feet", "Hard to hit because it lands right at the crease"]},
+    {"answer": "Duck", "hints": ["Dismissed without scoring", "Named after a bird's egg"]},
+    {"answer": "Hat-trick", "hints": ["A bowling feat on consecutive deliveries", "Three wickets in a row"]},
+    {"answer": "Century", "hints": ["A batting milestone", "One hundred runs by one batter"]},
+    {"answer": "Bouncer", "hints": ["A short-pitched delivery", "Rises towards the batter's head"]},
+    {"answer": "Maiden Over", "hints": ["A tidy bowling achievement", "An over in which no runs are scored off the bat"]},
+    {"answer": "Lord's", "hints": ["Known as the home of cricket", "A ground in St John's Wood, London"]},
+    {"answer": "The Ashes", "hints": ["A Test series between old rivals", "England versus Australia"]},
+    {"answer": "Powerplay", "hints": ["Fielding restrictions in limited-overs cricket", "The first six overs of a T20 innings"]},
+    {"answer": "Run Out", "hints": ["A way to be dismissed", "A fielder breaks the wicket before the batter reaches the crease"]},
+    {"answer": "Slip", "hints": ["A fielding position behind the batter", "Stands close to the wicketkeeper on the off side"]},
+    {"answer": "Gully", "hints": ["A fielding position on the off side", "Sits between slip and point"]},
+    {"answer": "Leg Before Wicket", "hints": ["A dismissal decided by the umpire", "The ball hits the pad in front of the stumps"]}
+  ]
+}

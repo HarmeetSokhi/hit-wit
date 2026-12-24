@@ -1,0 +1,20 @@
+{
+  "topic": "Computers",
+  "entries": [
+    {"answer": "Algorithm", "hints": ["A step-by-step procedure for solving a problem", "Named after the mathematician al-Khwarizmi"]},
+    {"answer": "Binary", "hints": ["A number system with two digits", "Uses only 0 and 1"]},
+    {"answer": "Browser", "hints": ["Software for viewing web pages", "Chrome and Firefox are examples"]},
+    {"answer": "Compiler", "hints": ["Translates source code into machine code", "Turns a whole program into executable form before it runs"]},
+    {"answer": "Cache", "hints": ["A small, fast memory", "Stores data for quick reuse"]},
+    {"answer": "Firewall", "hints": ["Guards a network", "Blocks unwanted traffic"]},
+    {"answer": "Internet", "hints": ["A global network of networks", "Carries the World Wide Web"]},
+    {"answer": "Keyboard", "hints": ["An input device", "QWERTY is its common layout"]},
+    {"answer": "Motherboard", "hints": ["The main circuit board", "The processor and memory plug into it"]},
+    {"answer": "Operating System", "hints": ["Manages hardware and software", "Windows, macOS and Linux are examples"]},
+    {"answer": "Python", "hints": ["A language named after a comedy group", "Uses indentation to mark blocks"]},
+    {"answer": "Router", "hints": ["Directs traffic between networks", "Often sits at home and shares Wi-Fi"]},
+    {"answer": "Software", "hints": ["Programs that run on a computer", "The opposite of hardware"]},
+    {"answer": "Pixel", "hints": ["The smallest dot on a screen", "Short for picture element"]},
+    {"answer": "Pascal", "hints": ["A programming language by Niklaus Wirth", "The language this game was first written in"]}
+  ]
+}
