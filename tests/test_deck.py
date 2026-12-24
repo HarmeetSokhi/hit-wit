@@ -49,3 +49,14 @@ def test_S2_AC3_same_seed_gives_same_order():
     a = WordDeck(entries(6), random.Random(42))
     b = WordDeck(entries(6), random.Random(42))
     assert [a.draw().answer for _ in range(12)] == [b.draw().answer for _ in range(12)]
+
+
+@given(seed=st.integers(), n=st.integers(min_value=1, max_value=8))
+@settings(max_examples=200)
+def test_S2_AC3_every_cycle_contains_every_answer_exactly_once(seed, n):
+    """Also covers the cycle boundary, where the deck swaps to avoid a repeat."""
+    deck = WordDeck(entries(n), random.Random(seed))
+    expected = sorted(e.answer for e in entries(n))
+    for _ in range(6):
+        cycle = sorted(deck.draw().answer for _ in range(n))
+        assert cycle == expected

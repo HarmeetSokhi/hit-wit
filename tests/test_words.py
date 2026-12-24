@@ -117,3 +117,31 @@ def test_S2_AC6_shipped_data_has_all_eight_topics_with_answers():
     assert set(topics) == SHIPPED_TOPICS
     for key, topic in topics.items():
         assert len(topic.entries) >= 1, key
+
+
+# --- Letter range and messages (found by mutation testing) -----------------
+
+
+@pytest.mark.parametrize("answer", ["A", "Z", "a", "z", "-a-", "9Z9"])
+def test_S2_AC2_an_answer_with_only_the_first_or_last_letter_is_accepted(tmp_path, answer):
+    p = write_topic(tmp_path, {"topic": "T", "entries": [good(answer)]})
+    assert load_topic(p).entries[0].answer == answer
+
+
+@pytest.mark.parametrize("answer", ["[", "_", "`", "[]_`", "@"])
+def test_S2_AC2_characters_next_to_the_alphabet_are_not_letters(tmp_path, answer):
+    p = write_topic(tmp_path, {"topic": "T", "entries": [good(answer)]})
+    with pytest.raises(WordsError, match="letter"):
+        load_topic(p)
+
+
+def test_S2_AC2_an_entry_that_is_not_an_object_says_what_is_expected(tmp_path):
+    p = write_topic(tmp_path, {"topic": "T", "entries": ["just text"]})
+    with pytest.raises(WordsError, match=r"entry 1.*object"):
+        load_topic(p)
+
+
+def test_S2_AC2_a_blank_answer_says_what_is_wrong(tmp_path):
+    p = write_topic(tmp_path, {"topic": "T", "entries": [{"answer": " ", "hints": ["a", "b"]}]})
+    with pytest.raises(WordsError, match=r"entry 1.*'answer' must be a non-empty string"):
+        load_topic(p)

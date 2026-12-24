@@ -15,7 +15,7 @@ _ALPHABET = string.ascii_uppercase
 
 
 @dataclass(frozen=True)
-class Cell:
+class Choice:
     letter: str
     guessed: bool
 
@@ -49,7 +49,7 @@ class AlphabetBox:
         if self.can_scroll_right:
             self._start += 1
 
-    def cells(self, guessed: Iterable[str]) -> tuple[Cell, ...]:
+    def choices(self, guessed: Iterable[str]) -> tuple[Choice, ...]:
         marked = {letter.upper() for letter in guessed}
         window = _ALPHABET[self._start : self._start + self._size]
-        return tuple(Cell(letter, letter in marked) for letter in window)
+        return tuple(Choice(letter, letter in marked) for letter in window)

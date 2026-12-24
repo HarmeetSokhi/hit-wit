@@ -28,7 +28,7 @@ class Result(Enum):
     TIME_OVER = "time_over"
 
 
-class GuessOutcome(Enum):
+class GuessVerdict(Enum):
     CORRECT = "correct"
     MISS = "miss"
     INVALID = "invalid"
@@ -76,25 +76,25 @@ class Game:
         if self._result is None and self._live_seconds_left() == 0:
             self._finish(Result.TIME_OVER)
 
-    def guess(self, letter: str) -> GuessOutcome:
+    def guess(self, letter: str) -> GuessVerdict:
         self.check_time()
         if self._result is not None:
-            return GuessOutcome.GAME_OVER
+            return GuessVerdict.GAME_OVER
         if not _is_letter(letter):
-            return GuessOutcome.INVALID
+            return GuessVerdict.INVALID
         letter = letter.upper()
         if letter in self._guessed:
-            return GuessOutcome.ALREADY_GUESSED
+            return GuessVerdict.ALREADY_GUESSED
         self._guessed = self._guessed | {letter}
         self._hits_left -= 1
         if letter in self._letters:
             self._correct += 1
-            outcome = GuessOutcome.CORRECT
+            verdict = GuessVerdict.CORRECT
         else:
             self._miss += 1
-            outcome = GuessOutcome.MISS
+            verdict = GuessVerdict.MISS
         self._update_result()
-        return outcome
+        return verdict
 
     def _update_result(self) -> None:
         # Solving wins even when the guess used the last hit.

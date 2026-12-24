@@ -1,0 +1,100 @@
+"""Screen navigation (U6): which screen is showing, and which topic and level are chosen.
+
+Pure Python with no Streamlit import (ADR 0002). The Streamlit pages only draw what the Flow says.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+
+from hitwit.game import Level
+
+
+class Screen(Enum):
+    INTRO = "intro"
+    MENU = "menu"
+    LEVEL = "level"
+    GAME = "game"
+    HELP = "help"
+
+
+class FlowError(ValueError):
+    """A move that does not fit the current screen, or an unknown topic."""
+
+
+@dataclass(frozen=True)
+class MenuItem:
+    key: str  # for a playable topic, this is the word file name without ".json"
+    label: str
+    children: tuple[MenuItem, ...] = ()
+
+
+MENU_ITEMS: tuple[MenuItem, ...] = (
+    MenuItem(
+        "entertainment",
+        "Entertainment",
+        (
+            MenuItem("serials", "Serials"),
+            MenuItem("advertisements", "Advertisements"),
+            MenuItem("cricket", "Cricket"),
+            MenuItem("players", "Players"),
+        ),
+    ),
+    MenuItem("miscellaneous", "Miscellaneous"),
+    MenuItem("computers", "Computers"),
+    MenuItem("science", "Science"),
+    MenuItem("movies", "Movies"),
+)
+
+
+def playable_topic_keys() -> tuple[str, ...]:
+    """Keys of every topic the player can pick (menu entries without sub-topics)."""
+    return tuple(
+        leaf.key for item in MENU_ITEMS for leaf in (item.children or (item,))
+    )
+
+
+class Flow:
+    def __init__(self) -> None:
+        self.screen = Screen.INTRO
+        self.topic: str | None = None
+        self.level: Level | None = None
+
+    def start(self) -> None:
+        self._require(Screen.INTRO, "start")
+        self.screen = Screen.MENU
+
+    def pick_topic(self, key: str) -> None:
+        self._require(Screen.MENU, "pick a topic")
+        if key not in playable_topic_keys():
+            raise FlowError(f"'{key}' is not a playable topic")
+        self.topic = key
+        self.screen = Screen.LEVEL
+
+    def pick_level(self, level: Level) -> None:
+        self._require(Screen.LEVEL, "pick a level")
+        self.level = level
+        self.screen = Screen.GAME
+
+    def open_help(self) -> None:
+        self._require(Screen.MENU, "open Help")
+        self.screen = Screen.HELP
+
+    def back(self) -> None:
+        if self.screen is Screen.HELP:
+            self.screen = Screen.MENU
+        elif self.screen is Screen.LEVEL:
+            self.topic = None
+            self.screen = Screen.MENU
+        else:
+            raise FlowError(f"Cannot go back from the {self.screen.value} screen")
+
+    def exit(self) -> None:
+        """Back to the Intro. Clears the topic, the level and any game in progress."""
+        self.screen = Screen.INTRO
+        self.topic = None
+        self.level = None
+
+    def _require(self, screen: Screen, action: str) -> None:
+        if self.screen is not screen:
+            raise FlowError(f"Cannot {action} on the {self.screen.value} screen")

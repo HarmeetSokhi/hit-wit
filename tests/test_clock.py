@@ -5,23 +5,13 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from hitwit.game import Game, GuessOutcome, Level, Result
+from hitwit.game import Game, GuessVerdict, Level, Result
 from hitwit.settings import load_settings
 from hitwit.words import Entry
+from helpers import FakeClock
 
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = load_settings(ROOT / "settings.toml")  # clock_seconds = 120
-
-
-class FakeClock:
-    def __init__(self, now: float = 1_000.0) -> None:
-        self.now = now
-
-    def __call__(self) -> float:
-        return self.now
-
-    def advance(self, seconds: float) -> None:
-        self.now += seconds
 
 
 def new_game(answer="Chess", level=Level.NOVICE, clock=None, **kwargs):
@@ -105,7 +95,7 @@ def test_S6_AC3_a_guess_at_zero_seconds_is_rejected_and_costs_nothing():
     game, clock = new_game()
     start_hits = game.hits_left
     clock.advance(120)
-    assert game.guess("c") is GuessOutcome.GAME_OVER
+    assert game.guess("c") is GuessVerdict.GAME_OVER
     assert game.result is Result.TIME_OVER
     assert game.hits_left == start_hits
     assert game.guessed == frozenset()
@@ -114,7 +104,7 @@ def test_S6_AC3_a_guess_at_zero_seconds_is_rejected_and_costs_nothing():
 def test_S6_AC3_a_guess_with_one_second_left_is_accepted():
     game, clock = new_game()
     clock.advance(119)
-    assert game.guess("c") is GuessOutcome.CORRECT
+    assert game.guess("c") is GuessVerdict.CORRECT
     assert game.result is None
 
 

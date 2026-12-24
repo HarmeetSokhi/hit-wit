@@ -1,4 +1,4 @@
-"""U5 Alphabet Box. Seam: AlphabetBox(level, settings), cells(guessed), scroll_left/right."""
+"""U5 Alphabet Box. Seam: AlphabetBox(level, settings), choices(guessed), scroll_left/right."""
 import string
 from dataclasses import replace
 from pathlib import Path
@@ -15,7 +15,7 @@ SETTINGS = load_settings(ROOT / "settings.toml")  # expert_window_size = 6
 
 
 def letters(box: AlphabetBox, guessed=frozenset()) -> str:
-    return "".join(cell.letter for cell in box.cells(guessed))
+    return "".join(choice.letter for choice in box.choices(guessed))
 
 
 # --- Slice 1: Novice grid and Expert start window --------------------------
@@ -53,7 +53,7 @@ def test_S9_AC1_novice_cannot_scroll_and_scrolling_changes_nothing():
 
 def test_S9_AC1_cells_start_unguessed():
     box = AlphabetBox(Level.NOVICE, SETTINGS)
-    assert not any(cell.guessed for cell in box.cells(frozenset()))
+    assert not any(choice.guessed for choice in box.choices(frozenset()))
 
 
 # --- Slice 2: scrolling limits and guessed marks ---------------------------
@@ -103,8 +103,8 @@ def test_S9_AC4_scroll_left_stops_when_the_window_starts_at_a():
 
 def test_S9_AC5_guessed_letters_inside_the_window_are_marked():
     box = AlphabetBox(Level.EXPERT, SETTINGS)
-    cells = box.cells(frozenset({"B", "E"}))
-    assert [(c.letter, c.guessed) for c in cells] == [
+    choices = box.choices(frozenset({"B", "E"}))
+    assert [(c.letter, c.guessed) for c in choices] == [
         ("A", False),
         ("B", True),
         ("C", False),
@@ -117,22 +117,22 @@ def test_S9_AC5_guessed_letters_inside_the_window_are_marked():
 def test_S9_AC5_guessed_letters_outside_the_window_are_marked_when_scrolled_into_view():
     box = AlphabetBox(Level.EXPERT, SETTINGS)
     guessed = frozenset({"Z", "M"})
-    assert not any(c.guessed for c in box.cells(guessed))  # A-F: none of them
+    assert not any(c.guessed for c in box.choices(guessed))  # A-F: none of them
     for _ in range(100):
         box.scroll_right()
-    assert [(c.letter, c.guessed) for c in box.cells(guessed)][-1] == ("Z", True)
+    assert [(c.letter, c.guessed) for c in box.choices(guessed)][-1] == ("Z", True)
 
 
 def test_S9_AC1_novice_marks_guessed_letters_and_ignores_case():
     box = AlphabetBox(Level.NOVICE, SETTINGS)
-    marked = {c.letter for c in box.cells({"q", "X"}) if c.guessed}
+    marked = {c.letter for c in box.choices({"q", "X"}) if c.guessed}
     assert marked == {"Q", "X"}
 
 
 def test_S9_marking_depends_only_on_the_guessed_letters_passed_in():
     box = AlphabetBox(Level.NOVICE, SETTINGS)
-    box.cells({"A"})
-    assert not any(c.guessed for c in box.cells(frozenset()))
+    box.choices({"A"})
+    assert not any(c.guessed for c in box.choices(frozenset()))
 
 
 @given(
@@ -146,3 +146,14 @@ def test_S9_the_window_always_stays_inside_the_alphabet(size, moves):
         shown = letters(box)
         assert len(shown) == size
         assert shown in string.ascii_uppercase
+
+
+def test_S9_AC4_scrolling_left_from_deeper_in_moves_back_exactly_one_letter():
+    box = AlphabetBox(Level.EXPERT, SETTINGS)
+    for _ in range(3):
+        box.scroll_right()
+    assert letters(box) == "DEFGHI"
+    box.scroll_left()
+    assert letters(box) == "CDEFGH"
+    box.scroll_left()
+    assert letters(box) == "BCDEFG"

@@ -85,3 +85,46 @@ def test_S1_AC1_shipped_settings_file_is_valid():
     s = load_settings(root / "settings.toml")
     assert s.clock_seconds == 120
     assert s.expert_window_size == 6
+
+
+# --- Boundaries and messages (found by mutation testing) -------------------
+
+
+def replace_line(key: str, value: int) -> str:
+    return "\n".join(
+        f"{key} = {value}" if line.startswith(f"{key} =") else line
+        for line in VALID.splitlines()
+    )
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("clock_seconds", 1),
+        ("expert_multiplier", 1),
+        ("expert_window_size", 1),
+        ("expert_window_size", 26),
+        ("hit_margin_novice", 0),
+        ("hit_margin_expert", 0),
+        ("base_score", 0),
+        ("hint_cost", 0),
+    ],
+)
+def test_S1_AC3_the_lowest_and_highest_allowed_values_are_accepted(tmp_path, key, value):
+    s = load_settings(write(tmp_path, replace_line(key, value)))
+    assert getattr(s, key) == value
+
+
+def test_S1_AC3_the_message_for_a_value_with_no_upper_limit_says_so(tmp_path):
+    with pytest.raises(SettingsError, match=r"clock_seconds.*>= 1.*got 0"):
+        load_settings(write(tmp_path, replace_line("clock_seconds", 0)))
+
+
+def test_S1_AC3_the_message_for_a_value_with_an_upper_limit_gives_the_range(tmp_path):
+    with pytest.raises(SettingsError, match=r"expert_window_size.*between 1 and 26.*got 27"):
+        load_settings(write(tmp_path, replace_line("expert_window_size", 27)))
+
+
+def test_S1_AC3_a_file_that_is_not_toml_is_a_clear_error(tmp_path):
+    with pytest.raises(SettingsError, match=r"settings.toml.*not valid TOML"):
+        load_settings(write(tmp_path, "this is = = not toml"))

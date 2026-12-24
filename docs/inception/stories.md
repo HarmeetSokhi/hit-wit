@@ -72,7 +72,7 @@ As a player, I want a live countdown so I feel the pressure.
 | S6-AC1 | The clock starts at 120 seconds when the game starts and counts down from the time given to the core. | FR-12 |
 | S6-AC2 | Seconds left never goes below 0. | FR-12 |
 | S6-AC3 | A guess made when 0 seconds are left is rejected, and the result is Time Over. | FR-12, 14 |
-| S6-AC4 | The clock depends only on the start timestamp and the current time. Rebuilding the game from the same start timestamp gives the same seconds left (so a refresh does not reset it). | FR-12 |
+| S6-AC4 | While the game runs, the clock depends only on the start timestamp and the current time. When the game ends, seconds left stays fixed at that moment. Rebuilding the game from the same start timestamp gives the same seconds left (so a refresh does not reset it). | FR-12 |
 | S6-AC5 | The clock cannot be paused or restarted in the same game. | FR-12 |
 
 ### S7 Score
@@ -83,7 +83,7 @@ As a player, I want a score that rewards speed, few hits and few hints.
 | S7-AC2 | The same game on Expert scores 2400. | FR-15 |
 | S7-AC3 | Hits Over and Time Over score 0. | FR-15 |
 | S7-AC4 | A score is never below 0, even with many hints and little else. | FR-15 |
-| S7-AC5 | Solved with 0 hits left, 0 seconds left and 2 hints scores 300 on Novice. | FR-15 |
+| S7-AC5 | Solved with 0 hits left, 1 second left and 2 hints scores 310 on Novice. (A game at 0 seconds left is Time Over, so 1 second is the lowest solved state.) | FR-15 |
 | S7-AC6 | Score is an integer. | |
 | S7-AC7 | Property: for any valid game state, the score is between 0 and the maximum possible score. | |
 
@@ -99,7 +99,7 @@ As a player, I want hints when I am stuck, and I accept a score cost.
 | S8-AC2 | A third request returns nothing and costs nothing. | FR-13 |
 | S8-AC3 | Hints used = number of hints shown, and each costs 100 points in the score. | FR-13, 15 |
 | S8-AC4 | Shown hints stay available to the display for the rest of the game. | FR-13 |
-| S8-AC5 | A hint request after the game has ended is rejected. | |
+| S8-AC5 | A hint request after the game has ended returns nothing and changes nothing. A request at 0 seconds ends the game as Time Over. | |
 
 ---
 

@@ -1,7 +1,7 @@
 """Word data: one JSON file per topic (S2). No Streamlit imports.
 
 File shape:
-    {"topic": "Cricket", "entries": [{"answer": "Wicket", "hints": ["clue 1", "clue 2"]}]}
+    {"topic": "Cricket", "entries": [{"answer": "Wicket", "hints": ["hint 1", "hint 2"]}]}
 """
 from __future__ import annotations
 

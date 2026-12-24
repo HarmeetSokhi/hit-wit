@@ -1,6 +1,7 @@
 """Game settings, loaded from one TOML file (S1). No Streamlit imports."""
 from __future__ import annotations
 
+import string
 import tomllib
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -33,7 +34,7 @@ _LIMITS: dict[str, tuple[int, int | None]] = {
     "points_per_second_left": (0, None),
     "hint_cost": (0, None),
     "expert_multiplier": (1, None),
-    "expert_window_size": (1, 26),
+    "expert_window_size": (1, len(string.ascii_uppercase)),
 }
 
 

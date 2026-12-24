@@ -1,0 +1,171 @@
+"""U6 navigation. Seam: Flow (screens, selected topic and level). No Streamlit involved."""
+from pathlib import Path
+
+import pytest
+
+from hitwit.flow import MENU_ITEMS, Flow, FlowError, Screen, playable_topic_keys
+from hitwit.game import Level
+from hitwit.words import load_all_topics
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+# --- The menu itself (S11-AC1, AC2) ----------------------------------------
+
+
+def test_S11_AC1_main_menu_lists_the_five_topic_areas_in_order():
+    assert [item.label for item in MENU_ITEMS] == [
+        "Entertainment",
+        "Miscellaneous",
+        "Computers",
+        "Science",
+        "Movies",
+    ]
+
+
+def test_S11_AC2_entertainment_has_its_four_sub_topics():
+    entertainment = MENU_ITEMS[0]
+    assert [c.label for c in entertainment.children] == [
+        "Serials",
+        "Advertisements",
+        "Cricket",
+        "Players",
+    ]
+
+
+def test_S11_AC2_only_entertainment_has_sub_topics():
+    assert [bool(item.children) for item in MENU_ITEMS] == [True, False, False, False, False]
+
+
+def test_S11_AC1_every_playable_menu_entry_has_a_word_file():
+    topics = load_all_topics(ROOT / "data" / "words")
+    assert set(playable_topic_keys()) == set(topics)
+
+
+def test_S11_AC1_menu_labels_match_the_topic_names_in_the_word_files():
+    topics = load_all_topics(ROOT / "data" / "words")
+    leaves = [c for item in MENU_ITEMS for c in (item.children or (item,))]
+    for leaf in leaves:
+        assert leaf.label == topics[leaf.key].name
+
+
+# --- Moving between screens ------------------------------------------------
+
+
+def test_S10_AC1_the_flow_starts_on_the_intro():
+    flow = Flow()
+    assert flow.screen is Screen.INTRO
+    assert (flow.topic, flow.level) == (None, None)
+
+
+def test_S10_AC2_start_opens_the_main_menu():
+    flow = Flow()
+    flow.start()
+    assert flow.screen is Screen.MENU
+
+
+def test_S11_AC3_picking_a_topic_opens_the_level_screen():
+    flow = Flow()
+    flow.start()
+    flow.pick_topic("cricket")
+    assert flow.screen is Screen.LEVEL
+    assert flow.topic == "cricket"
+
+
+def test_S11_AC4_picking_a_level_starts_a_game_for_that_topic_and_level():
+    flow = Flow()
+    flow.start()
+    flow.pick_topic("science")
+    flow.pick_level(Level.EXPERT)
+    assert flow.screen is Screen.GAME
+    assert (flow.topic, flow.level) == ("science", Level.EXPERT)
+
+
+def test_S11_AC4_every_topic_and_level_can_be_reached():
+    for key in playable_topic_keys():
+        for level in Level:
+            flow = Flow()
+            flow.start()
+            flow.pick_topic(key)
+            flow.pick_level(level)
+            assert (flow.screen, flow.topic, flow.level) == (Screen.GAME, key, level)
+
+
+def test_S11_AC3_a_group_name_cannot_be_picked_as_a_topic():
+    flow = Flow()
+    flow.start()
+    with pytest.raises(FlowError, match="entertainment"):
+        flow.pick_topic("entertainment")
+    assert flow.screen is Screen.MENU
+
+
+def test_S11_AC3_an_unknown_topic_is_refused():
+    flow = Flow()
+    flow.start()
+    with pytest.raises(FlowError, match="nonsense"):
+        flow.pick_topic("nonsense")
+    assert flow.screen is Screen.MENU
+
+
+def test_S12_AC3_help_opens_from_the_menu_and_back_returns_to_it():
+    flow = Flow()
+    flow.start()
+    flow.open_help()
+    assert flow.screen is Screen.HELP
+    flow.back()
+    assert flow.screen is Screen.MENU
+
+
+def test_S11_back_from_the_level_screen_returns_to_the_menu_and_forgets_the_topic():
+    flow = Flow()
+    flow.start()
+    flow.pick_topic("movies")
+    flow.back()
+    assert flow.screen is Screen.MENU
+    assert flow.topic is None
+
+
+def test_S10_AC3_exit_from_the_menu_returns_to_the_intro():
+    flow = Flow()
+    flow.start()
+    flow.exit()
+    assert flow.screen is Screen.INTRO
+
+
+def test_S10_AC3_exit_clears_a_game_in_progress():
+    flow = Flow()
+    flow.start()
+    flow.pick_topic("computers")
+    flow.pick_level(Level.NOVICE)
+    flow.exit()
+    assert flow.screen is Screen.INTRO
+    assert (flow.topic, flow.level) == (None, None)
+
+
+@pytest.mark.parametrize(
+    "setup,action",
+    [
+        ([], lambda f: f.pick_topic("cricket")),  # on the intro
+        ([], lambda f: f.pick_level(Level.NOVICE)),
+        ([], lambda f: f.open_help()),
+        ([], lambda f: f.back()),
+        (["start"], lambda f: f.start()),  # already on the menu
+        (["start"], lambda f: f.pick_level(Level.NOVICE)),  # no topic yet
+        (["start"], lambda f: f.back()),  # nothing to go back to
+        (["start", "help"], lambda f: f.pick_topic("cricket")),
+        (["start", "topic"], lambda f: f.open_help()),
+        (["start", "topic"], lambda f: f.pick_topic("science")),
+    ],
+)
+def test_S10_moves_that_do_not_fit_the_current_screen_are_refused(setup, action):
+    flow = Flow()
+    for step in setup:
+        {
+            "start": flow.start,
+            "help": flow.open_help,
+            "topic": lambda: flow.pick_topic("cricket"),
+        }[step]()
+    before = (flow.screen, flow.topic, flow.level)
+    with pytest.raises(FlowError):
+        action(flow)
+    assert (flow.screen, flow.topic, flow.level) == before

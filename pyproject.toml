@@ -3,12 +3,15 @@ name = "hitwit"
 version = "0.1.0"
 description = "HIT-WIT: a word-guessing game, recreated from a school project."
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "streamlit>=1.69.0",
+]
 
 [dependency-groups]
 dev = [
   "pytest>=8",
   "hypothesis>=6",
+  "mutmut>=3.10.0",
 ]
 
 [build-system]
@@ -20,4 +23,9 @@ packages = ["src/hitwit"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
+
+[tool.mutmut]
+source_paths = ["src/hitwit/"]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["settings.toml", "data/"]

@@ -8,20 +8,10 @@ from hypothesis import strategies as st
 from hitwit.game import Game, Level, Result
 from hitwit.settings import load_settings
 from hitwit.words import Entry
+from helpers import FakeClock
 
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = load_settings(ROOT / "settings.toml")
-
-
-class FakeClock:
-    def __init__(self) -> None:
-        self.now = 1_000.0
-
-    def __call__(self) -> float:
-        return self.now
-
-    def advance(self, seconds: float) -> None:
-        self.now += seconds
 
 
 def new_game(answer="Ab", level=Level.NOVICE, settings=SETTINGS):

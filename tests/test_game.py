@@ -64,13 +64,13 @@ def test_S3_AC1_new_game_has_clean_counters_and_no_result():
 
 # --- Slice 2: guesses, counters, rejections --------------------------------
 
-from hitwit.game import GuessOutcome  # noqa: E402
+from hitwit.game import GuessVerdict  # noqa: E402
 
 
 def test_S3_AC3_a_guess_reveals_every_matching_block():
     game = Game(entry("Banana"), Level.NOVICE, SETTINGS)
     outcome = game.guess("a")
-    assert outcome is GuessOutcome.CORRECT
+    assert outcome is GuessVerdict.CORRECT
     assert shown(game) == "_a_a_a"
 
 
@@ -92,7 +92,7 @@ def test_S4_AC2_a_wrong_guess_uses_one_hit_and_counts_as_miss():
     game = Game(entry("Chess"), Level.NOVICE, SETTINGS)
     start = game.hits_left
     outcome = game.guess("z")
-    assert outcome is GuessOutcome.MISS
+    assert outcome is GuessVerdict.MISS
     assert game.hits_left == start - 1
     assert (game.correct, game.miss) == (0, 1)
     assert shown(game) == "_____"
@@ -118,7 +118,7 @@ def test_S3_AC1_guessed_letters_are_recorded_in_upper_case():
 def test_S3_AC2_invalid_input_is_rejected_and_costs_nothing(bad):
     game = Game(entry("Chess"), Level.NOVICE, SETTINGS)
     start = game.hits_left
-    assert game.guess(bad) is GuessOutcome.INVALID
+    assert game.guess(bad) is GuessVerdict.INVALID
     assert game.hits_left == start
     assert (game.correct, game.miss) == (0, 0)
     assert game.guessed == frozenset()
@@ -128,7 +128,7 @@ def test_S3_AC4_repeating_a_letter_is_rejected_and_costs_nothing():
     game = Game(entry("Chess"), Level.NOVICE, SETTINGS)
     game.guess("c")
     after_first = game.hits_left
-    assert game.guess("C") is GuessOutcome.ALREADY_GUESSED
+    assert game.guess("C") is GuessVerdict.ALREADY_GUESSED
     assert game.hits_left == after_first
     assert (game.correct, game.miss) == (1, 0)
 
@@ -136,7 +136,7 @@ def test_S3_AC4_repeating_a_letter_is_rejected_and_costs_nothing():
 def test_S3_AC4_repeating_a_wrong_letter_is_also_rejected():
     game = Game(entry("Chess"), Level.NOVICE, SETTINGS)
     game.guess("z")
-    assert game.guess("z") is GuessOutcome.ALREADY_GUESSED
+    assert game.guess("z") is GuessVerdict.ALREADY_GUESSED
     assert game.miss == 1
 
 
@@ -197,7 +197,7 @@ def test_S5_AC6_a_finished_game_rejects_guesses_and_keeps_its_result():
     for letter in "xyzqw":
         game.guess(letter)
     snapshot = (game.hits_left, game.correct, game.miss, game.guessed, shown(game))
-    assert game.guess("a") is GuessOutcome.GAME_OVER
+    assert game.guess("a") is GuessVerdict.GAME_OVER
     assert (game.hits_left, game.correct, game.miss, game.guessed, shown(game)) == snapshot
     assert game.result is Result.HITS_OVER
 
@@ -206,7 +206,7 @@ def test_S3_AC5_a_solved_game_rejects_further_guesses():
     game = Game(entry("Ab"), Level.NOVICE, SETTINGS)
     game.guess("a")
     game.guess("b")
-    assert game.guess("z") is GuessOutcome.GAME_OVER
+    assert game.guess("z") is GuessVerdict.GAME_OVER
     assert game.result is Result.SOLVED
     assert game.miss == 0
 
