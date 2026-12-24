@@ -1,6 +1,9 @@
 """Game core (U2): blocks, guesses, hits, counters, results. No Streamlit imports."""
 from __future__ import annotations
 
+import math
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -22,6 +25,7 @@ class Block:
 class Result(Enum):
     SOLVED = "solved"
     HITS_OVER = "hits_over"
+    TIME_OVER = "time_over"
 
 
 class GuessOutcome(Enum):
@@ -38,9 +42,22 @@ def _is_letter(ch: str) -> bool:
 
 
 class Game:
-    def __init__(self, entry: Entry, level: Level, settings: Settings) -> None:
+    def __init__(
+        self,
+        entry: Entry,
+        level: Level,
+        settings: Settings,
+        clock: Callable[[], float] = time.time,
+        started_at: float | None = None,
+    ) -> None:
         self._entry = entry
         self._level = level
+        self._settings = settings
+        self._clock = clock
+        # Passing started_at lets the UI rebuild a game after a browser refresh.
+        self._started_at = clock() if started_at is None else started_at
+        self._seconds_left_at_end: int | None = None
+        self._hints_used = 0  # U4 adds the way to use hints
         self._letters = frozenset(ch.upper() for ch in entry.answer if _is_letter(ch))
         margin = (
             settings.hit_margin_novice
@@ -54,7 +71,13 @@ class Game:
         self._miss = 0
         self._result: Result | None = None
 
+    def check_time(self) -> None:
+        """End the game as Time Over if the clock has reached zero."""
+        if self._result is None and self._live_seconds_left() == 0:
+            self._finish(Result.TIME_OVER)
+
     def guess(self, letter: str) -> GuessOutcome:
+        self.check_time()
         if self._result is not None:
             return GuessOutcome.GAME_OVER
         if not _is_letter(letter):
@@ -76,9 +99,45 @@ class Game:
     def _update_result(self) -> None:
         # Solving wins even when the guess used the last hit.
         if self._letters <= self._guessed:
-            self._result = Result.SOLVED
+            self._finish(Result.SOLVED)
         elif self._hits_left == 0:
-            self._result = Result.HITS_OVER
+            self._finish(Result.HITS_OVER)
+
+    def _finish(self, result: Result) -> None:
+        # The clock stops at the moment the game ends.
+        self._seconds_left_at_end = self._live_seconds_left()
+        self._result = result
+
+    def _live_seconds_left(self) -> int:
+        remaining = self._settings.clock_seconds - (self._clock() - self._started_at)
+        return max(0, min(self._settings.clock_seconds, math.floor(remaining)))
+
+    @property
+    def hints_used(self) -> int:
+        return self._hints_used
+
+    @property
+    def score(self) -> int | None:
+        """None while playing. 0 unless Solved. Fixed at the moment the game ends."""
+        if self._result is None:
+            return None
+        if self._result is not Result.SOLVED:
+            return 0
+        s = self._settings
+        points = (
+            s.base_score
+            + s.points_per_hit_left * self._hits_left
+            + s.points_per_second_left * self.seconds_left
+            - s.hint_cost * self._hints_used
+        )
+        multiplier = s.expert_multiplier if self._level is Level.EXPERT else 1
+        return max(0, points) * multiplier
+
+    @property
+    def seconds_left(self) -> int:
+        if self._seconds_left_at_end is not None:
+            return self._seconds_left_at_end
+        return self._live_seconds_left()
 
     @property
     def blocks(self) -> tuple[Block, ...]:
