@@ -152,6 +152,19 @@ class Game:
         return max(0, points) * multiplier
 
     @property
+    def max_score(self) -> int:
+        """The highest score this level allows: no misses, no hints and no time used."""
+        s = self._settings
+        margin = s.hit_margin_novice if self._level is Level.NOVICE else s.hit_margin_expert
+        points = (
+            s.base_score
+            + s.points_per_hit_left * margin
+            + s.points_per_second_left * s.clock_seconds
+        )
+        multiplier = s.expert_multiplier if self._level is Level.EXPERT else 1
+        return points * multiplier
+
+    @property
     def seconds_left(self) -> int:
         if self._seconds_left_at_end is not None:
             return self._seconds_left_at_end

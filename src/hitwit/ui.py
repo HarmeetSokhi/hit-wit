@@ -27,6 +27,7 @@ from hitwit.flow import MENU_ITEMS, Flow, MenuItem, Screen
 from hitwit.game import Block, Game, Level, Result
 from hitwit.helptext import help_sections
 from hitwit.session import GameSession
+from hitwit.share import share_text
 from hitwit.settings import Settings, load_settings
 from hitwit.words import Topic, load_all_topics
 
@@ -285,10 +286,25 @@ def _game(flow: Flow) -> None:
 
 def _result(flow: Flow) -> None:
     game = st.session_state["game"]
+    session = _session()
+    new_best = session.record(game)  # asking again about the same game gives the same answer
+    label = _label_for(flow.topic or "")
+    level_name = flow.level.value.title() if flow.level else ""
+
     st.header(_RESULT_MESSAGES[game.result])
     _answer_picture([Block(ch, True) for ch in game.answer])
     st.markdown(f"The answer was: **{game.answer}**")
     st.subheader(f"SCORE: {game.score}")
+    st.caption(f"Out of {game.max_score} possible")
+    if new_best:
+        st.success("New best!", icon=":material/emoji_events:")
+    best = session.best(flow.topic, flow.level)
+    if best is not None:
+        st.caption(f"Best on {label}, {level_name}: {best}")
+    if game.result is Result.SOLVED:
+        st.caption("Copy this to share your score:")
+        st.code(share_text(label, flow.level, game.score), language=None, wrap_lines=True)
+
     with st.grid("auto", min_column_width=_RESULT_BUTTON_MIN_WIDTH, gap="small"):
         st.button("Play again", key="play_again", width="stretch", on_click=_play_again, args=(flow,))
         st.button(

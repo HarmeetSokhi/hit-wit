@@ -34,6 +34,9 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | FR-15 | Score for a Solved game: `500 + 50 × hits_left + 10 × seconds_left − 100 × hints_used`, never below 0. Expert doubles it. Other results score 0. |
 | FR-16 | The result screen shows the result message and "SCORE: n". |
 | FR-17 | The result screen offers Play again (same topic and level), Change topic or level, and Quit (back to the Intro). |
+| FR-20 | The result screen shows the highest score the level allows ("Out of n possible"), so the score has context. |
+| FR-21 | The result screen shows the best score for that topic and level so far in this visit, and "New best!" when a game beats it. Nothing is saved between visits (ADR 0007). |
+| FR-22 | After a solved game, the result screen shows a ready-made sentence to copy and share, such as "I scored 1900 on HIT WIT: Cricket, Expert. Can you beat it?" |
 | FR-23 | A long answer wraps onto several lines at word breaks (and after a hyphen), so its blocks stay readable on a phone. |
 
 ### Data

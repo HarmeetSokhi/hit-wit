@@ -40,6 +40,7 @@ def page_text(at: AppTest) -> str:
     parts = [e.value for e in at.title] + [e.value for e in at.header]
     parts += [e.value for e in at.subheader] + [e.value for e in at.markdown]
     parts += [e.value for e in at.caption] + [e.value for e in at.info]
+    parts += [e.value for e in at.success]
     return "\n".join(parts)
 
 

@@ -120,3 +120,117 @@ def test_S11_the_same_seed_gives_the_same_games():
     run_a = [answer_of(a.new_game("cricket", Level.NOVICE)) for _ in range(6)]
     run_b = [answer_of(b.new_game("cricket", Level.NOVICE)) for _ in range(6)]
     assert run_a == run_b
+
+
+# --- Best score this visit (S14-AC7 to AC10) -------------------------------
+
+from hitwit.game import Result  # noqa: E402
+
+
+def play(session, topic_key, level, clock, *, hint=False, win=True, wait=0):
+    """Play one game on the 'single' answer 'Only' (4 different letters) and return it."""
+    game = session.new_game(topic_key, level)
+    if hint:
+        game.use_hint()
+    clock.advance(wait)
+    letters = "only" if win else "xzqjwvkbfghd"  # none of these is in "Only"
+    for letter in letters:
+        game.guess(letter)
+        if game.result is not None:
+            break
+    return game
+
+
+def solved_session():
+    clock = FakeClock()
+    return new_session(clock=clock), clock
+
+
+def test_S14_AC7_there_is_no_best_before_a_game_has_been_solved():
+    session, _ = solved_session()
+    assert session.best("single", Level.NOVICE) is None
+
+
+def test_S14_AC8_the_first_solved_game_is_a_new_best():
+    session, clock = solved_session()
+    game = play(session, "single", Level.NOVICE, clock)
+    assert game.result is Result.SOLVED
+    assert session.record(game) is True
+    assert session.best("single", Level.NOVICE) == game.score == 2000
+
+
+def test_S14_AC8_a_higher_score_beats_the_best_and_a_lower_one_does_not():
+    session, clock = solved_session()
+    first = play(session, "single", Level.NOVICE, clock, hint=True)  # 1900
+    assert session.record(first) is True
+    lower = play(session, "single", Level.NOVICE, clock, hint=True, wait=10)  # 1800
+    assert session.record(lower) is False
+    assert session.best("single", Level.NOVICE) == 1900
+    higher = play(session, "single", Level.NOVICE, clock)  # 2000
+    assert session.record(higher) is True
+    assert session.best("single", Level.NOVICE) == 2000
+
+
+def test_S14_AC8_an_equal_score_is_not_a_new_best():
+    session, clock = solved_session()
+    assert session.record(play(session, "single", Level.NOVICE, clock)) is True
+    assert session.record(play(session, "single", Level.NOVICE, clock)) is False
+
+
+def test_S14_AC9_a_game_that_is_not_solved_never_becomes_a_best():
+    session, clock = solved_session()
+    lost = play(session, "single", Level.EXPERT, clock, win=False)
+    assert lost.result is Result.HITS_OVER
+    assert session.record(lost) is False
+    assert session.best("single", Level.EXPERT) is None
+
+
+def test_S14_AC9_a_loss_does_not_lower_an_existing_best():
+    session, clock = solved_session()
+    session.record(play(session, "single", Level.NOVICE, clock))
+    lost = play(session, "single", Level.NOVICE, clock, win=False)
+    assert session.record(lost) is False
+    assert session.best("single", Level.NOVICE) == 2000
+
+
+def test_S14_AC9_time_over_is_not_a_best_either():
+    session, clock = solved_session()
+    game = session.new_game("single", Level.NOVICE)
+    clock.advance(500)
+    game.check_time()
+    assert game.result is Result.TIME_OVER
+    assert session.record(game) is False
+    assert session.best("single", Level.NOVICE) is None
+
+
+def test_S14_AC10_each_topic_and_level_has_its_own_best():
+    session, clock = solved_session()
+    session.record(play(session, "single", Level.NOVICE, clock))
+    assert session.best("single", Level.EXPERT) is None
+    assert session.best("cricket", Level.NOVICE) is None
+    assert session.record(play(session, "single", Level.EXPERT, clock)) is True
+    assert session.best("single", Level.EXPERT) == 3700
+    assert session.best("single", Level.NOVICE) == 2000
+
+
+def test_S14_AC8_recording_the_same_game_twice_gives_the_same_answer():
+    session, clock = solved_session()
+    game = play(session, "single", Level.NOVICE, clock)
+    assert session.record(game) is True
+    assert session.record(game) is True  # a repeat does not turn "new best" into "not new"
+    assert session.best("single", Level.NOVICE) == 2000
+
+
+def test_S14_a_game_still_running_cannot_be_recorded():
+    session, _ = solved_session()
+    game = session.new_game("single", Level.NOVICE)
+    with pytest.raises(ValueError, match="still running"):
+        session.record(game)
+
+
+def test_S14_a_game_from_another_session_cannot_be_recorded():
+    one, clock = solved_session()
+    other = new_session(clock=clock)
+    game = play(other, "single", Level.NOVICE, clock)
+    with pytest.raises(ValueError, match="not started by this session"):
+        one.record(game)

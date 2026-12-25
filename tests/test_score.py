@@ -124,3 +124,58 @@ def test_S7_AC7_a_solved_score_stays_between_zero_and_the_maximum(level, misses,
         + SETTINGS.points_per_second_left * SETTINGS.clock_seconds
     ) * multiplier
     assert 0 <= game.score <= highest
+
+
+# --- The highest score a level allows (S14-AC6) ----------------------------
+
+
+def test_S14_AC6_max_score_novice_is_two_thousand():
+    game, _ = new_game(level=Level.NOVICE)
+    # 500 + 50 per hit x 6 spare hits + 10 per second x 120 seconds
+    assert game.max_score == 500 + 50 * 6 + 10 * 120 == 2000
+
+
+def test_S14_AC6_max_score_expert_is_doubled_and_has_fewer_spare_hits():
+    game, _ = new_game(level=Level.EXPERT)
+    assert game.max_score == (500 + 50 * 3 + 10 * 120) * 2 == 3700
+
+
+def test_S14_AC6_max_score_comes_from_settings():
+    custom = replace(
+        SETTINGS,
+        base_score=7,
+        points_per_hit_left=2,
+        points_per_second_left=3,
+        expert_multiplier=5,
+        hit_margin_expert=4,
+        clock_seconds=10,
+    )
+    game, _ = new_game(level=Level.EXPERT, settings=custom)
+    assert game.max_score == (7 + 2 * 4 + 3 * 10) * 5 == 225
+
+
+def test_S14_AC6_a_perfect_instant_game_reaches_the_maximum_on_any_answer():
+    for answer in ("Ab", "Banana", "Mississippi"):
+        for level in Level:
+            game, _ = new_game(answer, level)
+            for letter in dict.fromkeys(answer.lower()):
+                game.guess(letter)
+            assert game.score == game.max_score, (answer, level)
+
+
+def test_S14_AC6_the_maximum_is_the_same_before_and_after_the_game_and_for_every_answer():
+    scores = {new_game(a, Level.NOVICE)[0].max_score for a in ("Ab", "Banana", "Mississippi")}
+    assert scores == {2000}
+
+
+@given(
+    level=st.sampled_from(list(Level)),
+    misses=st.integers(min_value=0, max_value=3),
+    elapsed=st.floats(min_value=0, max_value=118, allow_nan=False),
+)
+def test_S14_AC6_no_solved_score_is_higher_than_the_maximum(level, misses, elapsed):
+    game, clock = new_game(level=level)
+    for letter in "xyz"[:misses]:
+        game.guess(letter)
+    solve_ab(game, clock, elapsed)
+    assert game.score <= game.max_score

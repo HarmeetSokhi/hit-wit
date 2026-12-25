@@ -209,3 +209,9 @@ As the owner, I want a link to give to friends.
 |---|---|---|
 | S13-AC6 | An answer too long for one line wraps onto several lines at spaces. A hyphen may also end a line. A word longer than a line is split. No line is wider than the limit, and no line starts or ends with a space. | FR-23 |
 | S13-AC7 | Wrapping keeps every character in order, shows hidden letters as empty blocks, and never leaks a hidden letter. | FR-23 |
+| S14-AC6 | The result shows "Out of n possible", where n is the highest score the level allows: (base + points for each hit left x the margin + points for each second x the clock) x the level multiplier. No score can be higher. | FR-20 |
+| S14-AC7 | The result shows "Best on <topic>, <level>: n" for solved games, kept for this visit only. | FR-21 |
+| S14-AC8 | A solved game that beats the best (or is the first) shows "New best!". A lower or equal score does not. | FR-21 |
+| S14-AC9 | A game that is not solved never becomes a best and never shows "New best!". | FR-21 |
+| S14-AC10 | Bests are kept for each topic and level separately. | FR-21 |
+| S14-AC11 | A solved game shows a sentence to copy: "I scored n on HIT WIT: <topic>, <level>. Can you beat it?" A game that is not solved shows none. | FR-22 |

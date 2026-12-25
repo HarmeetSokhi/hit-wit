@@ -321,3 +321,133 @@ def test_ADR0008_the_counters_stay_together_in_one_row(clock, one_answer):
 def test_ADR0008_the_picture_order_is_blocks_then_bulb_then_clock(clock, one_answer):
     at = start_game()
     assert alt_texts(at) == ["0 of 2 letters found", "Hint bulb: off", "120 seconds left"]
+
+
+# --- Giving the score a purpose (S14-AC6 to AC11) --------------------------
+
+
+def win(at, *, hint=False) -> None:
+    if hint:
+        click(at, "hint")
+    click(at, "letter_A")
+    click(at, "letter_B")
+
+
+def lose_novice(at) -> None:
+    for letter in "CDEFGHIJ":  # "Ab" has 8 hits on Novice, and none of these is in it
+        click(at, f"letter_{letter}")
+
+
+def lose_expert(at) -> None:
+    for key in ("letter_C", "letter_D", "letter_E", "letter_F", "scroll_right", "letter_G"):
+        click(at, key)
+
+
+def test_S14_AC6_the_result_shows_the_highest_score_the_level_allows(clock, one_answer):
+    at = start_game(level="novice")
+    win(at)
+    assert "Out of 2000 possible" in page_text(at)
+    at = start_game(level="expert")
+    win(at)
+    assert "Out of 3700 possible" in page_text(at)
+
+
+def test_S14_AC6_a_lost_game_still_shows_what_was_possible(clock, one_answer):
+    at = start_game(level="expert")
+    lose_expert(at)
+    assert "SCORE: 0" in page_text(at)
+    assert "Out of 3700 possible" in page_text(at)
+
+
+def test_S14_AC7_AC8_the_first_win_shows_the_best_and_new_best(clock, one_answer):
+    at = start_game()
+    win(at)
+    text = page_text(at)
+    assert "Best on Cricket, Novice: 2000" in text
+    assert "New best!" in text
+
+
+def test_S14_AC11_a_win_shows_a_sentence_to_copy(clock, one_answer):
+    at = start_game()
+    win(at)
+    assert [c.value for c in at.code] == ["I scored 2000 on HIT WIT: Cricket, Novice. Can you beat it?"]
+
+
+def test_S14_AC11_the_sentence_uses_the_score_after_hints(clock, one_answer):
+    at = start_game(level="expert")
+    win(at, hint=True)
+    assert [c.value for c in at.code] == [
+        "I scored 3500 on HIT WIT: Cricket, Expert. Can you beat it?"  # (1850 - 100) x 2
+    ]
+
+
+def test_S14_AC8_a_lower_score_keeps_the_best_and_is_not_a_new_best(clock, one_answer):
+    at = start_game()
+    win(at)
+    click(at, "play_again")
+    win(at, hint=True)  # 1900, below 2000
+    text = page_text(at)
+    assert "SCORE: 1900" in text
+    assert "Best on Cricket, Novice: 2000" in text
+    assert "New best!" not in text
+
+
+def test_S14_AC8_a_higher_score_beats_the_best(clock, one_answer):
+    at = start_game()
+    win(at, hint=True)  # 1900
+    click(at, "play_again")
+    win(at)  # 2000
+    text = page_text(at)
+    assert "Best on Cricket, Novice: 2000" in text
+    assert "New best!" in text
+
+
+def test_S14_AC8_asking_again_on_the_same_result_does_not_change_the_answer(clock, one_answer):
+    at = start_game()
+    win(at)
+    at.run()
+    assert "New best!" in page_text(at)
+    assert "Best on Cricket, Novice: 2000" in page_text(at)
+
+
+def test_S14_AC9_a_loss_shows_no_new_best_no_best_and_no_sentence(clock, one_answer):
+    at = start_game(level="expert")
+    lose_expert(at)
+    text = page_text(at)
+    assert "New best!" not in text
+    assert "Best on" not in text
+    assert len(at.code) == 0
+
+
+def test_S14_AC9_a_loss_after_a_win_shows_the_old_best_and_no_new_best(clock, one_answer):
+    at = start_game()
+    win(at)
+    click(at, "play_again")
+    lose_novice(at)
+    text = page_text(at)
+    assert "HITS OVER" in text
+    assert "Best on Cricket, Novice: 2000" in text
+    assert "New best!" not in text
+    assert len(at.code) == 0
+
+
+def test_S14_AC10_each_level_keeps_its_own_best(clock, one_answer):
+    at = start_game(level="novice")
+    win(at)
+    click(at, "change")
+    for key in ("topic_cricket", "level_expert"):
+        click(at, key)
+    win(at)
+    text = page_text(at)
+    assert "Best on Cricket, Expert: 3700" in text
+    assert "New best!" in text
+
+
+def test_S14_AC10_each_topic_keeps_its_own_best(clock, one_answer):
+    at = start_game("cricket")
+    win(at)
+    click(at, "change")
+    for key in ("topic_science", "level_novice"):
+        click(at, key)
+    win(at)
+    assert "Best on Science, Novice: 2000" in page_text(at)
