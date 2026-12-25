@@ -44,6 +44,7 @@ _LETTER_MIN_WIDTH = 56  # pixels: the grid fits as many letters as this allows i
 _CLOCK_REFRESH_SECONDS = 1
 _INTRO_PICTURE_WIDTH = 440  # pixels: the target and arrow on the first screen
 _START_BUTTON_WIDTH = 220  # pixels
+_PROMISE_WIDTH = 480  # pixels: narrow enough for the promise to break into even lines
 _BLOCKS_SCALE = 1.5  # answer blocks are drawn this much bigger than their natural size
 _PICTURE_WIDTH = 100  # pixels: the bulb and the clock
 _RESULT_BUTTON_MIN_WIDTH = 170  # pixels: wide enough for 'Change topic or level'
@@ -150,9 +151,11 @@ def _intro(flow: Flow) -> None:
     with st.container(horizontal_alignment="center"):
         st.title("HIT WIT", text_alignment="center")
         st.image(target_svg(), width=_INTRO_PICTURE_WIDTH, alt=TARGET_ALT)
-        st.markdown(
-            "Guess the hidden word before your hits or your time run out.",
+        st.subheader(
+            # The no-break space keeps "run out." together on one line.
+            "Guess the :blue[hidden word] before your :red[hits] or your :orange[time] run\u00a0out.",
             text_alignment="center",
+            width=_PROMISE_WIDTH,
         )
         st.caption(
             f"{len(playable_topic_keys())} topics \u00b7 {len(Level)} levels",

@@ -1,4 +1,5 @@
 """U6 smoke tests. Seam: the real Streamlit app, driven with AppTest (S10, S11, S12)."""
+import re
 from pathlib import Path
 
 import pytest
@@ -241,11 +242,30 @@ def test_S10_AC1_start_is_the_one_primary_button_on_the_intro():
     assert [b.key for b in at.button] == ["start"]
 
 
-def test_S10_AC1_the_intro_explains_the_game_in_one_line():
-    assert "Guess the hidden word before your hits or your time run out." in page_text(open_app())
+def plain(markdown: str) -> str:
+    """The text of a Streamlit markdown string without its colour markup, such as :blue[word]."""
+    return re.sub(r":[a-z-]+\[([^\]]*)\]", r"\1", markdown).replace("\u00a0", " ")
+
+
+def test_S10_AC1_the_intro_explains_the_game_in_one_line_as_a_prominent_heading():
+    at = open_app()
+    headings = [plain(h.value) for h in at.subheader]
+    assert headings == ["Guess the hidden word before your hits or your time run out."]
+
+
+def test_S10_AC1_the_promise_picks_out_the_hidden_word_the_hits_and_the_time_in_colour():
+    at = open_app()
+    value = at.subheader[0].value
+    for word in ("hidden word", "hits", "time"):
+        assert re.search(rf":[a-z-]+\[{word}\]", value), word
 
 
 def test_S10_AC1_the_intro_counts_the_topics_and_levels_from_the_data():
     text = page_text(open_app())
     assert f"{len(playable_topic_keys())} topics" in text
     assert f"{len(Level)} levels" in text
+
+
+def test_S10_AC1_the_last_two_words_of_the_promise_never_split_across_lines():
+    value = open_app().subheader[0].value
+    assert value.endswith("run\u00a0out.")  # a no-break space keeps "run out." together
