@@ -306,3 +306,34 @@ def test_S13_AC1_the_title_counts_the_letters_found_without_naming_them():
     blocks = [shown("C"), hidden("a"), hidden("b"), shown(" "), shown("-")]
     title = find_all(parse(blocks_svg(blocks)), "title")[0].text
     assert title == "1 of 3 letters found"
+
+
+# --- Alt text for the pictures (screen readers) ----------------------------
+
+from hitwit.art import TARGET_ALT, blocks_alt, bulb_alt, clock_alt  # noqa: E402
+
+
+def test_ADR0008_the_picture_descriptions_match_the_titles_inside_the_svg():
+    assert find_all(parse(target_svg()), "title")[0].text == TARGET_ALT
+    assert find_all(parse(clock_svg(37, 120)), "title")[0].text == clock_alt(37)
+    assert find_all(parse(bulb_svg(True)), "title")[0].text == bulb_alt(True)
+    blocks = [shown("C"), hidden("a"), hidden("b")]
+    assert find_all(parse(blocks_svg(blocks)), "title")[0].text == blocks_alt(blocks)
+
+
+def test_ADR0008_the_blocks_description_counts_letters_without_naming_them():
+    blocks = [shown("Q"), hidden("X"), hidden("J"), shown(" "), shown("-")]
+    text = blocks_alt(blocks)
+    assert text == "1 of 3 letters found"
+    assert not set("XJ") & set(text)  # a hidden letter must never appear
+
+
+def test_ADR0008_the_clock_description_uses_the_singular_for_one_second():
+    assert clock_alt(1) == "1 second left"
+    assert clock_alt(0) == "0 seconds left"
+    assert clock_alt(120) == "120 seconds left"
+
+
+def test_ADR0008_the_bulb_description_says_on_or_off():
+    assert bulb_alt(True) == "Hint bulb: on"
+    assert bulb_alt(False) == "Hint bulb: off"

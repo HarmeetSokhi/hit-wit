@@ -197,7 +197,7 @@ def test_S14_AC3_change_topic_or_level_opens_the_main_menu(clock, one_answer):
     click(at, "letter_A")
     click(at, "letter_B")
     at = click(at, "change")
-    assert "Main Menu" in page_text(at)
+    assert "Main menu" in page_text(at)
 
 
 def test_S14_AC4_quit_returns_to_the_intro(clock, one_answer):
@@ -248,3 +248,54 @@ def test_S10_AC3_exit_during_a_game_returns_to_the_intro(clock, one_answer):
     at = start_game()
     click(at, "exit")
     assert button_keys(at) == {"start"}
+
+
+# --- Phone-safe layout and accessibility (ADR 0008, Streamlit guidance) ----
+
+
+def alt_texts(at) -> list[str]:
+    return [image.proto.imgs[0].alt for image in at.get("image")]
+
+
+def buttons_inside_columns(at) -> set[str]:
+    """Keys of buttons that sit in a st.columns block. Those stack into one column on a phone."""
+    return {b.key for column in at.columns for b in column.button}
+
+
+def test_ADR0008_novice_letters_are_not_in_columns_that_stack_on_a_phone(clock, one_answer):
+    at = start_game(level="novice")
+    letters = {k for k in button_keys(at) if k.startswith("letter_")}
+    assert len(letters) == 26
+    assert not letters & buttons_inside_columns(at)
+
+
+def test_ADR0008_expert_letters_and_scroll_buttons_are_not_in_stacking_columns(clock, one_answer):
+    at = start_game(level="expert")
+    keys = {k for k in button_keys(at) if k.startswith("letter_") or k.startswith("scroll_")}
+    assert len(keys) == 8
+    assert not keys & buttons_inside_columns(at)
+
+
+def test_ADR0008_the_scroll_buttons_are_icon_only_with_a_name_for_screen_readers(clock, one_answer):
+    at = start_game(level="expert")
+    left, right = at.button(key="scroll_left"), at.button(key="scroll_right")
+    assert (left.label, right.label) == ("", "")
+    assert left.proto.icon == ":material/chevron_left:"
+    assert right.proto.icon == ":material/chevron_right:"
+    assert "left" in left.help.lower() and "right" in right.help.lower()
+
+
+def test_ADR0008_every_game_picture_has_alt_text_that_never_names_a_hidden_letter(clock, one_answer):
+    at = start_game()
+    assert alt_texts(at) == ["0 of 2 letters found", "Hint bulb: off", "120 seconds left"]
+    at = click(at, "letter_A")
+    assert alt_texts(at)[0] == "1 of 2 letters found"
+    at = click(at, "hint")
+    assert alt_texts(at)[1] == "Hint bulb: on"
+
+
+def test_ADR0008_the_result_picture_has_alt_text(clock, one_answer):
+    at = start_game()
+    click(at, "letter_A")
+    click(at, "letter_B")
+    assert alt_texts(at) == ["2 of 2 letters found"]

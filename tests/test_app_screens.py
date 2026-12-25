@@ -48,7 +48,7 @@ def test_S10_AC1_the_intro_shows_the_title_and_a_start_button():
 
 def test_S10_AC2_start_opens_the_main_menu():
     at = click(open_app(), "start")
-    assert "Main Menu" in page_text(at)
+    assert "Main menu" in page_text(at)
     assert "start" not in button_keys(at)
 
 
@@ -64,9 +64,28 @@ def test_S11_AC1_the_menu_offers_every_topic_plus_help_and_exit():
 
 def test_S11_AC1_the_menu_shows_the_five_topic_areas():
     at = click(open_app(), "start")
-    shown = {s.value for s in at.subheader} | {b.label for b in at.button}
+    shown = {e.label for e in at.expander} | {b.label for b in at.button}
     for item in MENU_ITEMS:
         assert item.label in shown, item.label
+
+
+def test_ADR0008_entertainment_is_an_open_group_holding_its_four_sub_topics():
+    at = click(open_app(), "start")
+    assert [e.label for e in at.expander] == ["Entertainment"]
+    group = at.expander[0]
+    assert group.proto.expanded is True
+    assert [b.key for b in group.button] == [
+        "topic_serials",
+        "topic_advertisements",
+        "topic_cricket",
+        "topic_players",
+    ]
+
+
+def test_ADR0008_help_and_exit_sit_outside_the_entertainment_group():
+    at = click(open_app(), "start")
+    inside = {b.key for b in at.expander[0].button}
+    assert not {"help", "exit", "topic_movies", "topic_science"} & inside
 
 
 def test_S11_AC2_entertainment_sub_topics_are_buttons_with_their_labels():
@@ -86,7 +105,7 @@ def test_S11_AC3_picking_a_topic_opens_the_level_screen():
 
 def test_S11_back_from_the_level_screen_returns_to_the_menu():
     at = click(click(click(open_app(), "start"), "topic_cricket"), "back")
-    assert "Main Menu" in page_text(at)
+    assert "Main menu" in page_text(at)
 
 
 @pytest.mark.parametrize("topic", playable_topic_keys())
@@ -118,7 +137,7 @@ def test_S12_AC2_help_shows_the_numbers_from_settings():
 
 def test_S12_AC3_help_has_a_way_back_to_the_menu():
     at = click(click(click(open_app(), "start"), "help"), "back")
-    assert "Main Menu" in page_text(at)
+    assert "Main menu" in page_text(at)
 
 
 def test_S10_AC3_exit_from_the_menu_returns_to_the_intro():
@@ -143,3 +162,13 @@ def test_S10_AC1_the_intro_shows_the_dart_target_picture():
     at = open_app()
     types = {el.type for el in at.main}
     assert "image" in types, types
+
+
+def test_ADR0008_the_intro_picture_has_alt_text():
+    at = open_app()
+    assert [i.proto.imgs[0].alt for i in at.get("image")] == ["A dart hitting a target"]
+
+
+def test_ADR0008_help_and_exit_are_quiet_buttons_in_a_row_that_does_not_stack():
+    at = click(open_app(), "start")
+    assert not {"help", "exit"} & {b.key for c in at.columns for b in c.button}

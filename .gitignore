@@ -6,3 +6,7 @@ __pycache__/
 .mutmut-cache/
 mutants/
 .DS_Store
+
+# Streamlit agent skill: symlinks into .venv, specific to this machine
+.agents/
+.claude/skills/

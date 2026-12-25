@@ -1,0 +1,9 @@
+# HIT-WIT Streamlit settings (ADR 0008: a compact list look).
+[theme]
+primaryColor = "#2a6fdb"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

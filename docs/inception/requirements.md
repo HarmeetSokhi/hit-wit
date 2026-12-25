@@ -57,7 +57,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | ID | Requirement |
 |---|---|
 | NFR-1 | Python. Streamlit UI. Rules live in a core package with no Streamlit imports (ADR 0002). |
-| NFR-2 | The look is retro-inspired: dart target, clock with pendulum, hint bulb, blocky letters. The layout is modern and readable. |
+| NFR-2 | The menus use a compact list (ADR 0008) that works on a phone. The retro feel lives in the drawings: dart target, clock with pendulum, hint bulb, blocky answer letters. |
 | NFR-3 | The core takes the current time as an input, so tests can control the clock. |
 | NFR-4 | Tests are written first. Each acceptance criterion maps to a named test (ADR 0006). |
 | NFR-5 | The game can be shared by URL on Streamlit Community Cloud. The owner does the push. |

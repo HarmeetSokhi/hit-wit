@@ -13,6 +13,26 @@ from hitwit.game import Block, is_letter
 
 _NS = 'xmlns="http://www.w3.org/2000/svg"'
 
+# Short descriptions of each picture, for screen readers. The SVG titles and the page's alt text
+# both come from here. None of them may name a hidden letter.
+TARGET_ALT = "A dart hitting a target"
+
+
+def clock_alt(seconds_left: int) -> str:
+    unit = "second" if seconds_left == 1 else "seconds"
+    return f"{seconds_left} {unit} left"
+
+
+def bulb_alt(lit: bool) -> str:
+    return f"Hint bulb: {'on' if lit else 'off'}"
+
+
+def blocks_alt(blocks: Sequence[Block]) -> str:
+    total = sum(1 for b in blocks if is_letter(b.char))
+    found = sum(1 for b in blocks if is_letter(b.char) and b.revealed)
+    return f"{found} of {total} letters found"
+
+
 # --- Dart target (S10-AC1) -------------------------------------------------
 
 _RING_COLOURS = (
@@ -51,7 +71,7 @@ def target_svg() -> str:
     )
     return (
         f'<svg {_NS} viewBox="0 0 340 180" role="img">'
-        "<title>A dart hitting a target</title>"
+        f"<title>{TARGET_ALT}</title>"
         f"{rings}{arrow}</svg>"
     )
 
@@ -93,10 +113,9 @@ def clock_svg(seconds_left: int, clock_seconds: int) -> str:
         )
         for hour in range(_HOURS_ON_A_FACE)
     )
-    unit = "second" if seconds_left == 1 else "seconds"
     return (
         f'<svg {_NS} viewBox="0 0 120 230" role="img">'
-        f"<title>{seconds_left} {unit} left</title>"
+        f"<title>{clock_alt(seconds_left)}</title>"
         '<polygon class="roof" points="8,42 60,4 112,42" fill="#2b2b2b"/>'
         f'<circle class="face" cx="{cx}" cy="{cy}" r="{_FACE_RADIUS}" fill="#fafafa" '
         'stroke="#333333" stroke-width="3"/>'
@@ -130,7 +149,7 @@ def bulb_svg(lit: bool) -> str:
     colour = "#ffd400" if lit else "#bdbdbd"
     return (
         f'<svg {_NS} viewBox="0 0 100 140" role="img">'
-        f"<title>Hint bulb: {'on' if lit else 'off'}</title>"
+        f"<title>{bulb_alt(lit)}</title>"
         f"{glow}"
         f'<circle class="bulb {state}" cx="50" cy="48" r="30" fill="{colour}" '
         'stroke="#333333" stroke-width="3"/>'
@@ -189,11 +208,9 @@ def blocks_svg(blocks: Sequence[Block]) -> str:
             cursor += _MARK_WIDTH + _BLOCK_GAP
     width = cursor - _BLOCK_GAP + _PADDING if blocks else 2 * _PADDING
     height = _BLOCK_HEIGHT + 2 * _PADDING
-    total = sum(1 for b in blocks if is_letter(b.char))
-    found = sum(1 for b in blocks if is_letter(b.char) and b.revealed)
     return (
         f'<svg {_NS} viewBox="0 0 {width} {height}" role="img">'
-        f"<title>{found} of {total} letters found</title>"
+        f"<title>{blocks_alt(blocks)}</title>"
         + "".join(parts)
         + "</svg>"
     )
