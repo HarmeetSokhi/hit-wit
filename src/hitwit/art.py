@@ -163,7 +163,7 @@ def bulb_svg(lit: bool) -> str:
     )
 
 
-# --- Answer blocks (S13-AC1) -----------------------------------------------
+# --- Answer blocks (S13-AC1, S13-AC6, S13-AC7) -----------------------------
 
 _BLOCK_WIDTH = 30
 _BLOCK_HEIGHT = 36
@@ -171,6 +171,13 @@ _BLOCK_GAP = 6
 _MARK_WIDTH = 18
 _SPACE_WIDTH = 18
 _PADDING = 4
+_LINE_GAP = 8
+
+# The widest a line of blocks may be, in the SVG's own units. It holds nine letters, so every
+# word of the answers fits whole except the very longest, which are split.
+MAX_LINE_WIDTH = 340
+
+_SPACE = Block(" ", True)
 
 
 def _advance(char: str) -> int:
@@ -182,51 +189,121 @@ def _advance(char: str) -> int:
     return _MARK_WIDTH + _BLOCK_GAP
 
 
+def _line_width(line: Sequence[Block]) -> int:
+    """The width of one line of blocks, without padding."""
+    return sum(_advance(b.char) for b in line) - _BLOCK_GAP if line else 0
+
+
+def _pieces(blocks: Sequence[Block]) -> list[tuple[list[Block], bool]]:
+    """Cut an answer into words, and into fragments that end in a hyphen.
+
+    Each piece comes with whether a space came before it. Spaces are dropped here and put
+    back, one at a time, only between two pieces on the same line.
+    """
+    pieces: list[tuple[list[Block], bool]] = []
+    current: list[Block] = []
+    space_before = False
+    pending_space = False
+    for block in blocks:
+        if block.char.isspace():
+            if current:
+                pieces.append((current, space_before))
+                current = []
+            pending_space = True
+            continue
+        if not current:
+            space_before = pending_space and bool(pieces)
+            pending_space = False
+        current.append(block)
+        if block.char == "-":
+            pieces.append((current, space_before))
+            current, space_before, pending_space = [], False, False
+    if current:
+        pieces.append((current, space_before))
+    return pieces
+
+
+def _split_to_fit(piece: list[Block]) -> list[list[Block]]:
+    """Split a piece that is wider than a line into chunks that each fit."""
+    chunks: list[list[Block]] = []
+    current: list[Block] = []
+    for block in piece:
+        if current and _line_width(current + [block]) > MAX_LINE_WIDTH:
+            chunks.append(current)
+            current = []
+        current.append(block)
+    chunks.append(current)
+    return chunks
+
+
+def wrap_blocks(blocks: Sequence[Block]) -> list[list[Block]]:
+    """Break an answer into lines no wider than MAX_LINE_WIDTH.
+
+    Lines break at spaces, and after a hyphen. A word that is wider than a line is split.
+    No line starts or ends with a space, and every character stays in order.
+    """
+    lines: list[list[Block]] = []
+    current: list[Block] = []
+    for piece, space_before in _pieces(blocks):
+        for index, chunk in enumerate(_split_to_fit(piece)):
+            joined_by_space = space_before and index == 0 and bool(current)
+            candidate = current + ([_SPACE] if joined_by_space else []) + chunk
+            if current and _line_width(candidate) > MAX_LINE_WIDTH:
+                lines.append(current)
+                current = list(chunk)
+            else:
+                current = candidate
+    if current:
+        lines.append(current)
+    return lines
+
+
 def blocks_width(blocks: Sequence[Block]) -> int:
-    """The natural width of the answer picture, in the same units as its view box."""
-    if not blocks:
-        return 2 * _PADDING
-    return _PADDING + sum(_advance(b.char) for b in blocks) - _BLOCK_GAP + _PADDING
+    """The natural width of the answer picture: its widest line plus padding."""
+    lines = wrap_blocks(blocks)
+    widest = max((_line_width(line) for line in lines), default=0)
+    return widest + 2 * _PADDING
 
 
 def blocks_svg(blocks: Sequence[Block]) -> str:
     """One block for each letter of the answer, with spaces as gaps and punctuation shown.
 
-    A hidden letter is an empty block: its character never appears in the SVG.
+    A long answer wraps onto several lines, each centred. A hidden letter is an empty block:
+    its character never appears in the SVG.
     """
+    lines = wrap_blocks(blocks)
+    width = blocks_width(blocks)
+    inner = width - 2 * _PADDING
     parts: list[str] = []
-    cursor = _PADDING
-    base = _PADDING + _BLOCK_HEIGHT - 9
-    for block in blocks:
-        if is_letter(block.char):
-            state = "revealed" if block.revealed else "hidden"
-            fill = "#f2f2f2" if block.revealed else "#2b2b2b"
-            parts.append(
-                f'<rect class="block {state}" x="{cursor}" y="{_PADDING}" '
-                f'width="{_BLOCK_WIDTH}" height="{_BLOCK_HEIGHT}" rx="3" fill="{fill}" '
-                'stroke="#000000" stroke-width="2"/>'
-            )
-            if block.revealed:
+    for row, line in enumerate(lines):
+        top = _PADDING + row * (_BLOCK_HEIGHT + _LINE_GAP)
+        base = top + _BLOCK_HEIGHT - 9
+        cursor = _PADDING + (inner - _line_width(line)) / 2
+        for block in line:
+            if is_letter(block.char):
+                state = "revealed" if block.revealed else "hidden"
+                fill = "#f2f2f2" if block.revealed else "#2b2b2b"
                 parts.append(
-                    f'<text class="letter" x="{cursor + _BLOCK_WIDTH / 2}" y="{base}" '
+                    f'<rect class="block {state}" x="{cursor:g}" y="{top}" '
+                    f'width="{_BLOCK_WIDTH}" height="{_BLOCK_HEIGHT}" rx="3" fill="{fill}" '
+                    'stroke="#000000" stroke-width="2"/>'
+                )
+                if block.revealed:
+                    parts.append(
+                        f'<text class="letter" x="{cursor + _BLOCK_WIDTH / 2:g}" y="{base}" '
+                        'text-anchor="middle" font-family="monospace" font-size="24" '
+                        f'fill="#1b1b1b">{escape(block.char)}</text>'
+                    )
+            elif not block.char.isspace():
+                parts.append(
+                    f'<text class="mark" x="{cursor + _MARK_WIDTH / 2:g}" y="{base}" '
                     'text-anchor="middle" font-family="monospace" font-size="24" '
                     f'fill="#1b1b1b">{escape(block.char)}</text>'
                 )
-            cursor += _BLOCK_WIDTH + _BLOCK_GAP
-        elif block.char.isspace():
-            cursor += _SPACE_WIDTH
-        else:
-            parts.append(
-                f'<text class="mark" x="{cursor + _MARK_WIDTH / 2}" y="{base}" '
-                'text-anchor="middle" font-family="monospace" font-size="24" '
-                f'fill="#1b1b1b">{escape(block.char)}</text>'
-            )
-            cursor += _MARK_WIDTH + _BLOCK_GAP
-    width = blocks_width(blocks)
-    height = _BLOCK_HEIGHT + 2 * _PADDING
+            cursor += _advance(block.char)
+    rows = max(1, len(lines))
+    height = rows * _BLOCK_HEIGHT + (rows - 1) * _LINE_GAP + 2 * _PADDING
     return (
         f'<svg {_NS} viewBox="0 0 {width} {height}" role="img">'
-        f"<title>{blocks_alt(blocks)}</title>"
-        + "".join(parts)
-        + "</svg>"
+        f"<title>{blocks_alt(blocks)}</title>" + "".join(parts) + "</svg>"
     )

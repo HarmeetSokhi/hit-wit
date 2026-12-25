@@ -34,6 +34,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | FR-15 | Score for a Solved game: `500 + 50 × hits_left + 10 × seconds_left − 100 × hints_used`, never below 0. Expert doubles it. Other results score 0. |
 | FR-16 | The result screen shows the result message and "SCORE: n". |
 | FR-17 | The result screen offers Play again (same topic and level), Change topic or level, and Quit (back to the Intro). |
+| FR-23 | A long answer wraps onto several lines at word breaks (and after a hyphen), so its blocks stay readable on a phone. |
 
 ### Data
 | ID | Requirement |

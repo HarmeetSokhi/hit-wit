@@ -357,3 +357,121 @@ def test_ADR0008_blocks_width_matches_the_width_in_the_view_box():
 
 def test_ADR0008_a_longer_answer_has_a_bigger_natural_width():
     assert blocks_width([hidden("a")] * 3) < blocks_width([hidden("a")] * 10)
+
+
+# --- Wrapping long answers (S13-AC6, S13-AC7) ------------------------------
+
+from hypothesis import given  # noqa: E402
+from hypothesis import strategies as st  # noqa: E402
+
+from hitwit.art import MAX_LINE_WIDTH, wrap_blocks  # noqa: E402
+
+
+def blocks_of(text: str, reveal: bool = False) -> list[Block]:
+    """Letters hidden unless reveal; every other character shown, as in a real game."""
+    return [Block(c, reveal or not (c.isascii() and c.isalpha())) for c in text]
+
+
+def lines_of(text: str) -> list[str]:
+    return ["".join(b.char for b in line) for line in wrap_blocks(blocks_of(text))]
+
+
+def width_of(line: list[Block]) -> int:
+    """A line's width worked out here from the sizes: 36 per letter, 24 per mark, 18 per space."""
+    sizes = [36 if b.char.isalpha() else 18 if b.char.isspace() else 24 for b in line]
+    return sum(sizes) - 6 if sizes else 0
+
+
+def test_S13_AC6_a_short_answer_stays_on_one_line():
+    assert lines_of("Cricket") == ["Cricket"]
+    assert lines_of("3 Idiots") == ["3 Idiots"]
+    assert lines_of("Star Wars") == ["Star Wars"]
+
+
+def test_S13_AC6_an_empty_answer_has_no_lines():
+    assert wrap_blocks([]) == []
+
+
+def test_S13_AC6_a_long_answer_wraps_at_spaces():
+    assert lines_of("Dilwale Dulhania Le Jayenge") == ["Dilwale", "Dulhania", "Le Jayenge"]
+    assert lines_of("Zindagi Na Milegi Dobara") == ["Zindagi Na", "Milegi", "Dobara"]
+
+
+def test_S13_AC6_a_hyphen_may_end_a_line():
+    assert lines_of("Mughal-E-Azam") == ["Mughal-E-", "Azam"]
+
+
+def test_S13_AC6_a_word_longer_than_a_line_is_split():
+    assert lines_of("Photosynthesis") == ["Photosynt", "hesis"]
+
+
+def test_S13_AC6_extra_and_edge_spaces_are_dropped():
+    assert lines_of("  A  B  ") == ["A B"]
+
+
+def test_S13_AC6_the_line_limit_holds_a_whole_nine_letter_word():
+    assert width_of(blocks_of("Tendulkar")) <= MAX_LINE_WIDTH  # 9 letters, the longest single word kept whole
+    assert lines_of("Tendulkar") == ["Tendulkar"]
+
+
+@given(
+    text=st.text(alphabet=st.sampled_from("abcdefghij -3'"), min_size=0, max_size=80),
+)
+def test_S13_AC6_AC7_wrapping_keeps_every_character_in_order_and_respects_the_limit(text):
+    lines = wrap_blocks(blocks_of(text))
+    kept = "".join(b.char for line in lines for b in line if not b.char.isspace())
+    assert kept == "".join(c for c in text if not c.isspace())
+    for line in lines:
+        assert line, "an empty line was produced"
+        assert not line[0].char.isspace() and not line[-1].char.isspace()
+        assert width_of(line) <= MAX_LINE_WIDTH
+
+
+def test_S13_AC6_the_picture_is_as_wide_as_its_widest_line_plus_padding():
+    blocks = blocks_of("Dilwale Dulhania Le Jayenge")
+    widest = max(width_of(line) for line in wrap_blocks(blocks))
+    assert widest == 336  # "Le Jayenge": 2 letters, a space and 7 letters
+    assert blocks_width(blocks) == widest + 8
+    assert float(parse(blocks_svg(blocks)).get("viewBox").split()[2]) == widest + 8
+
+
+def test_S13_AC6_a_one_line_answer_keeps_its_original_height():
+    assert float(parse(blocks_svg(blocks_of("Cricket"))).get("viewBox").split()[3]) == 44
+
+
+def test_S13_AC6_each_extra_line_adds_a_block_height_and_a_gap():
+    root = parse(blocks_svg(blocks_of("Dilwale Dulhania Le Jayenge")))
+    assert float(root.get("viewBox").split()[3]) == 3 * 36 + 2 * 8 + 8
+    ys = sorted({float(r.get("y")) for r in find_all(root, "rect")})
+    assert ys == [4, 4 + 44, 4 + 88]
+
+
+def test_S13_AC6_every_line_is_centred():
+    root = parse(blocks_svg(blocks_of("Dilwale Dulhania Le Jayenge")))
+    total = float(root.get("viewBox").split()[2])
+    by_line: dict[float, list[float]] = {}
+    for rect in find_all(root, "rect"):
+        by_line.setdefault(float(rect.get("y")), []).append(float(rect.get("x")))
+    for xs in by_line.values():
+        left, right = min(xs), max(xs) + 30
+        assert left == pytest.approx(total - right, abs=0.01)
+
+
+def test_S13_AC7_wrapped_letters_stay_in_order_top_to_bottom_left_to_right():
+    root = parse(blocks_svg(blocks_of("Zindagi Na Milegi Dobara", reveal=True)))
+    texts = sorted(find_all(root, "text", "letter"), key=lambda t: (float(t.get("y")), float(t.get("x"))))
+    assert "".join(t.text for t in texts) == "ZindagiNaMilegiDobara"
+
+
+def test_S13_AC7_wrapped_hidden_letters_never_leak():
+    svg = blocks_svg(blocks_of("QXJQXJQXJQXJQXJ QXJQXJ QXJ"))
+    root = parse(svg)
+    assert find_all(root, "text") == []
+    for letter in "QXJ":
+        assert letter not in svg, letter
+    assert len(find_all(root, "rect", "hidden")) == 24  # 15 + 6 + 3 letters
+
+
+def test_S13_AC7_the_description_still_counts_the_letters_once():
+    blocks = blocks_of("Dilwale Dulhania Le Jayenge")
+    assert blocks_alt(blocks) == "0 of 24 letters found"

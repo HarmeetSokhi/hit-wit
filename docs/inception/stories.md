@@ -202,3 +202,10 @@ As the owner, I want a link to give to friends.
 |---|---|---|
 | S4-AC5 | A perfect game (no misses, no hints) ends with the same hits left on every answer: the margin for the level. | FR-11 |
 | S4-AC6 | A repeated letter does not add hits: "Banana" and "Ban" start with the same hits. | FR-11 |
+
+## Added: wrapping long answers and giving the score a purpose
+
+| AC | Criterion | FR |
+|---|---|---|
+| S13-AC6 | An answer too long for one line wraps onto several lines at spaces. A hyphen may also end a line. A word longer than a line is split. No line is wider than the limit, and no line starts or ends with a space. | FR-23 |
+| S13-AC7 | Wrapping keeps every character in order, shows hidden letters as empty blocks, and never leaks a hidden letter. | FR-23 |
