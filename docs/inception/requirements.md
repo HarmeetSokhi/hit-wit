@@ -9,7 +9,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 ### Screens and flow
 | ID | Requirement |
 |---|---|
-| FR-1 | The Intro screen shows a dart target, an arrow that hits it, and the title "HIT WIT". A Start button opens the Main Menu. |
+| FR-1 | The Intro screen is centred. It shows the title "HIT WIT", a dart target with an arrow that hits it, a one-line promise, and how many topics and levels there are. Start is the one highlighted button, and it opens the Main Menu. |
 | FR-2 | The Main Menu lists the topics: Entertainment (Serials, Advertisements, Cricket, Players), Miscellaneous, Computers, Science, Movies (Hollywood, Bollywood). Entertainment opens its four sub-topics. Movies opens two: Hollywood and Bollywood. |
 | FR-3 | The Main Menu also has Help and Exit. Exit returns to the Intro. |
 | FR-4 | After the player picks a topic, the Level screen offers Novice and Expert. |

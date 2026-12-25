@@ -124,7 +124,7 @@ As a player, I want to choose letters in a way that fits my level.
 As a player, I want a welcoming start and a clean way out.
 | AC | Criterion | FR |
 |---|---|---|
-| S10-AC1 | The Intro shows the dart target, the arrow and "HIT WIT". | FR-1 |
+| S10-AC1 | The Intro shows "HIT WIT", the dart target and arrow, the line "Guess the hidden word before your hits or your time run out.", and the topic and level counts taken from the data. Start is the only button, and it is the highlighted (primary) one. | FR-1 |
 | S10-AC2 | Start opens the Main Menu. | FR-1 |
 | S10-AC3 | Exit in the Main Menu returns to the Intro and clears any game in progress. | FR-3 |
 

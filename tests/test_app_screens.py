@@ -5,6 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from hitwit.flow import MENU_ITEMS, playable_topic_keys
+from hitwit.game import Level
 from hitwit.helptext import help_sections
 from hitwit.settings import load_settings
 
@@ -212,3 +213,19 @@ def test_ADR0008_the_intro_picture_has_alt_text():
 def test_ADR0008_help_and_exit_are_quiet_buttons_in_a_row_that_does_not_stack():
     at = click(open_app(), "start")
     assert not {"help", "exit"} & {b.key for c in at.columns for b in c.button}
+
+
+def test_S10_AC1_start_is_the_one_primary_button_on_the_intro():
+    at = open_app()
+    assert at.button(key="start").proto.type == "primary"
+    assert [b.key for b in at.button] == ["start"]
+
+
+def test_S10_AC1_the_intro_explains_the_game_in_one_line():
+    assert "Guess the hidden word before your hits or your time run out." in page_text(open_app())
+
+
+def test_S10_AC1_the_intro_counts_the_topics_and_levels_from_the_data():
+    text = page_text(open_app())
+    assert f"{len(playable_topic_keys())} topics" in text
+    assert f"{len(Level)} levels" in text

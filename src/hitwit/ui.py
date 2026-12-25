@@ -23,7 +23,7 @@ from hitwit.art import (
     clock_svg,
     target_svg,
 )
-from hitwit.flow import MENU_ITEMS, Flow, MenuItem, Screen
+from hitwit.flow import MENU_ITEMS, Flow, MenuItem, Screen, playable_topic_keys
 from hitwit.game import Block, Game, Level, Result
 from hitwit.helptext import help_sections
 from hitwit.session import GameSession
@@ -34,6 +34,8 @@ from hitwit.words import Topic, load_all_topics
 ROOT = Path(__file__).resolve().parents[2]
 _LETTER_MIN_WIDTH = 56  # pixels: the grid fits as many letters as this allows in each row
 _CLOCK_REFRESH_SECONDS = 1
+_INTRO_PICTURE_WIDTH = 440  # pixels: the target and arrow on the first screen
+_START_BUTTON_WIDTH = 220  # pixels
 _BLOCKS_SCALE = 1.5  # answer blocks are drawn this much bigger than their natural size
 _PICTURE_WIDTH = 100  # pixels: the bulb and the clock
 _RESULT_BUTTON_MIN_WIDTH = 170  # pixels: wide enough for 'Change topic or level'
@@ -136,10 +138,26 @@ def _answer_picture(blocks: list[Block]) -> None:
 
 
 def _intro(flow: Flow) -> None:
-    st.title("HIT WIT")
-    st.image(target_svg(), width="stretch", alt=TARGET_ALT)
-    st.caption("A word puzzle across different fields of interest.")
-    st.button("Start", key="start", on_click=flow.start)
+    """The first screen: the title, the target, a one-line promise and one clear Start button."""
+    with st.container(horizontal_alignment="center"):
+        st.title("HIT WIT", text_alignment="center")
+        st.image(target_svg(), width=_INTRO_PICTURE_WIDTH, alt=TARGET_ALT)
+        st.markdown(
+            "Guess the hidden word before your hits or your time run out.",
+            text_alignment="center",
+        )
+        st.caption(
+            f"{len(playable_topic_keys())} topics \u00b7 {len(Level)} levels",
+            text_alignment="center",
+        )
+        st.button(
+            "Start",
+            key="start",
+            type="primary",
+            icon=":material/play_arrow:",
+            width=_START_BUTTON_WIDTH,
+            on_click=flow.start,
+        )
 
 
 _TILE_MIN_WIDTH = 150  # pixels: tiles reflow from one column on a phone to several on a laptop
@@ -332,7 +350,7 @@ _PAGES = {
 
 
 def run() -> None:
-    st.set_page_config(page_title="HIT WIT", layout="centered")
+    st.set_page_config(page_title="HIT WIT", page_icon=":material/target:", layout="centered")
     flow = _flow()
     if flow.screen is Screen.GAME:
         game = _current_game(flow)
