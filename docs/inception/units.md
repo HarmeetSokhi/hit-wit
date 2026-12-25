@@ -16,7 +16,7 @@ Core units (U1-U5) have no Streamlit imports (ADR 0002).
 | U6 | Screens: Intro, Menu, Level, Help | Streamlit pages and navigation. | S10, S11, S12 | HITWIT, LEVELBAR |
 | U7 | Screen: Game and Result | Streamlit game page, live clock, result and play-again buttons. | S13, S14 | SCR, BGROUND2 |
 | U8 | Retro artwork | SVG and CSS: dart target, clock, bulb, blocks. | used by U6, U7 | HITWIT, CLOCK, HINT |
-| U9 | Word content | About 15 answers with 2 hints for each of 8 topics. Owner reviews. | S2 | WDS file |
+| U9 | Word content | About 15 answers with 2 hints for each of 9 topics. Owner reviews. | S2 | WDS file |
 | U10 | Deploy | Streamlit Community Cloud. Owner pushes. Operations phase. | S15 | none |
 
 ## Dependencies and build order

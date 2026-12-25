@@ -44,7 +44,14 @@ MENU_ITEMS: tuple[MenuItem, ...] = (
     MenuItem("miscellaneous", "Miscellaneous"),
     MenuItem("computers", "Computers"),
     MenuItem("science", "Science"),
-    MenuItem("movies", "Movies"),
+    MenuItem(
+        "movies",
+        "Movies",
+        (
+            MenuItem("hollywood", "Hollywood"),
+            MenuItem("bollywood", "Bollywood"),
+        ),
+    ),
 )
 
 

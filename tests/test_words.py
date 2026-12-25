@@ -15,7 +15,8 @@ SHIPPED_TOPICS = {
     "miscellaneous",
     "computers",
     "science",
-    "movies",
+    "hollywood",
+    "bollywood",
 }
 
 
@@ -97,6 +98,14 @@ def test_S2_AC2_load_all_topics_fails_when_any_file_is_bad(tmp_path):
         load_all_topics(tmp_path)
 
 
+def test_S2_AC6_hollywood_and_bollywood_each_have_fifteen_answers():
+    topics = load_all_topics(ROOT / "data" / "words")
+    assert len(topics["hollywood"].entries) == 15
+    assert len(topics["bollywood"].entries) == 15
+    assert topics["hollywood"].name == "Hollywood"
+    assert topics["bollywood"].name == "Bollywood"
+
+
 def test_S2_AC6_shipped_hints_do_not_give_the_answer_away():
     topics = load_all_topics(ROOT / "data" / "words")
     for key, topic in topics.items():
@@ -112,7 +121,7 @@ def test_S2_AC6_shipped_answers_are_unique_within_a_topic():
         assert len(answers) == len(set(answers)), key
 
 
-def test_S2_AC6_shipped_data_has_all_eight_topics_with_answers():
+def test_S2_AC6_shipped_data_has_all_nine_topics_with_answers():
     topics = load_all_topics(ROOT / "data" / "words")
     assert set(topics) == SHIPPED_TOPICS
     for key, topic in topics.items():

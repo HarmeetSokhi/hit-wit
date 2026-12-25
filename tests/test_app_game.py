@@ -22,7 +22,7 @@ def clock(monkeypatch):
 @pytest.fixture
 def one_answer(monkeypatch):
     """Every topic holds the single answer 'Ab', so a game is fully predictable."""
-    topics = {key: words("Ab") for key in ("cricket", "science", "movies")}
+    topics = {key: words("Ab") for key in ("cricket", "science", "hollywood")}
     monkeypatch.setattr(ui, "_load_topics", lambda: topics)
 
 

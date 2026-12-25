@@ -33,8 +33,14 @@ def test_S11_AC2_entertainment_has_its_four_sub_topics():
     ]
 
 
-def test_S11_AC2_only_entertainment_has_sub_topics():
-    assert [bool(item.children) for item in MENU_ITEMS] == [True, False, False, False, False]
+def test_S11_AC2_only_entertainment_and_movies_have_sub_topics():
+    assert [bool(item.children) for item in MENU_ITEMS] == [True, False, False, False, True]
+
+
+def test_S11_AC2_movies_has_hollywood_and_bollywood():
+    movies = next(item for item in MENU_ITEMS if item.label == "Movies")
+    assert [c.label for c in movies.children] == ["Hollywood", "Bollywood"]
+    assert [c.key for c in movies.children] == ["hollywood", "bollywood"]
 
 
 def test_S11_AC1_every_playable_menu_entry_has_a_word_file():
@@ -99,6 +105,14 @@ def test_S11_AC3_a_group_name_cannot_be_picked_as_a_topic():
     assert flow.screen is Screen.MENU
 
 
+def test_S11_AC3_the_movies_group_name_cannot_be_picked_as_a_topic():
+    flow = Flow()
+    flow.start()
+    with pytest.raises(FlowError, match="movies"):
+        flow.pick_topic("movies")
+    assert flow.screen is Screen.MENU
+
+
 def test_S11_AC3_an_unknown_topic_is_refused():
     flow = Flow()
     flow.start()
@@ -119,7 +133,7 @@ def test_S12_AC3_help_opens_from_the_menu_and_back_returns_to_it():
 def test_S11_back_from_the_level_screen_returns_to_the_menu_and_forgets_the_topic():
     flow = Flow()
     flow.start()
-    flow.pick_topic("movies")
+    flow.pick_topic("hollywood")
     flow.back()
     assert flow.screen is Screen.MENU
     assert flow.topic is None
@@ -217,9 +231,9 @@ def test_S14_the_player_can_go_round_again_after_changing_topic():
     flow = playing("cricket", Level.NOVICE)
     flow.finish()
     flow.change()
-    flow.pick_topic("movies")
+    flow.pick_topic("bollywood")
     flow.pick_level(Level.EXPERT)
-    assert (flow.screen, flow.topic, flow.level) == (Screen.GAME, "movies", Level.EXPERT)
+    assert (flow.screen, flow.topic, flow.level) == (Screen.GAME, "bollywood", Level.EXPERT)
 
 
 @pytest.mark.parametrize(

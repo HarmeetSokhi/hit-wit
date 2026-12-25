@@ -151,7 +151,8 @@ _TOPIC_ICONS = {
     "miscellaneous": ":material/category:",
     "computers": ":material/computer:",
     "science": ":material/science:",
-    "movies": ":material/movie:",
+    "hollywood": ":material/movie:",
+    "bollywood": ":material/music_note:",
 }
 
 

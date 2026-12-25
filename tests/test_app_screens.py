@@ -82,7 +82,7 @@ def buttons_under_each_heading(at) -> dict[str, list[str]]:
     return groups
 
 
-def test_ADR0008_the_menu_has_two_open_groups_with_headings():
+def test_ADR0008_the_menu_has_three_open_groups_with_headings():
     at = click(open_app(), "start")
     assert buttons_under_each_heading(at) == {
         "Entertainment": [
@@ -91,11 +91,11 @@ def test_ADR0008_the_menu_has_two_open_groups_with_headings():
             "topic_cricket",
             "topic_players",
         ],
+        "Movies": ["topic_hollywood", "topic_bollywood"],
         "More topics": [
             "topic_miscellaneous",
             "topic_computers",
             "topic_science",
-            "topic_movies",
             "help",
             "exit",
         ],

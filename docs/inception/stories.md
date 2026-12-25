@@ -25,7 +25,7 @@ As a player, I want a fresh answer each game, so I do not see the same one twice
 | S2-AC3 | Drawing answers from a topic gives each one once before any repeats. | FR-6 |
 | S2-AC4 | When the list is used up, it reshuffles. The first answer of the new cycle differs from the last of the old cycle when the topic has more than one answer. | FR-6 |
 | S2-AC5 | A topic with one answer returns that answer every time, with no error. | FR-6 |
-| S2-AC6 | A test checks all 8 shipped topic files and finds at least one answer in each. | FR-19 |
+| S2-AC6 | A test checks all 9 shipped topic files and finds at least one answer in each. | FR-19 |
 
 ---
 
@@ -132,8 +132,8 @@ As a player, I want a welcoming start and a clean way out.
 As a player, I want to pick a topic and a level.
 | AC | Criterion | FR |
 |---|---|---|
-| S11-AC1 | The Main Menu lists Entertainment, Miscellaneous, Computers, Science, Movies, Help and Exit. | FR-2, 3 |
-| S11-AC2 | Entertainment shows Serials, Advertisements, Cricket and Players. | FR-2 |
+| S11-AC1 | The Main Menu lists Entertainment, Miscellaneous, Computers, Science, Movies, Help and Exit. Movies opens its own group of two topics. | FR-2, 3 |
+| S11-AC2 | Entertainment shows Serials, Advertisements, Cricket and Players. Movies shows Hollywood and Bollywood. | FR-2 |
 | S11-AC3 | Picking a topic opens the Level screen with Novice and Expert. | FR-4 |
 | S11-AC4 | Picking a level starts a game for that topic and level. | FR-4 |
 | S11-AC5 | A smoke test visits every topic and level and starts a game without error. | FR-2, 4 |

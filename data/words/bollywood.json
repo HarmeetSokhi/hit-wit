@@ -1,0 +1,20 @@
+{
+  "topic": "Bollywood",
+  "entries": [
+    {"answer": "Sholay", "hints": ["A 1975 Hindi action adventure", "Jai and Veeru fight the dacoit Gabbar Singh"]},
+    {"answer": "Lagaan", "hints": ["Villagers play cricket against British officers", "An Aamir Khan film nominated for an Oscar"]},
+    {"answer": "Mughal-E-Azam", "hints": ["A 1960 historical epic", "The story of Prince Salim and Anarkali"]},
+    {"answer": "Mother India", "hints": ["A 1957 film nominated for an Oscar", "Nargis plays a woman who raises her sons alone"]},
+    {"answer": "3 Idiots", "hints": ["Aamir Khan plays Rancho", "A college comedy about engineering students"]},
+    {"answer": "Dangal", "hints": ["Based on the wrestler Mahavir Phogat", "An Aamir Khan film about his daughters Geeta and Babita"]},
+    {"answer": "Dilwale Dulhania Le Jayenge", "hints": ["Shah Rukh Khan and Kajol's 1995 romance", "Ran at Maratha Mandir in Mumbai for over 20 years"]},
+    {"answer": "Zindagi Na Milegi Dobara", "hints": ["A 2011 road trip film shot in Spain", "Three friends on a bachelor trip, with Hrithik Roshan"]},
+    {"answer": "Kuch Kuch Hota Hai", "hints": ["Karan Johar's 1998 directorial debut", "Shah Rukh Khan, Kajol and Rani Mukerji star in this college love triangle"]},
+    {"answer": "Taare Zameen Par", "hints": ["Aamir Khan's 2007 debut as a director", "A teacher helps a dyslexic boy named Ishaan"]},
+    {"answer": "Swades", "hints": ["A 2004 film by Ashutosh Gowariker", "A NASA scientist returns to an Indian village"]},
+    {"answer": "Gully Boy", "hints": ["A 2019 film about a young rapper from the Mumbai slums", "Ranveer Singh and Alia Bhatt star in it"]},
+    {"answer": "Bajrangi Bhaijaan", "hints": ["A 2015 Salman Khan film", "A devotee of Hanuman helps a mute Pakistani girl find her home"]},
+    {"answer": "Dil Chahta Hai", "hints": ["Farhan Akhtar's 2001 directorial debut", "Three friends take a trip to Goa"]},
+    {"answer": "Hera Pheri", "hints": ["A 2000 comedy by Priyadarshan", "Baburao, Raju and Shyam share a house"]}
+  ]
+}

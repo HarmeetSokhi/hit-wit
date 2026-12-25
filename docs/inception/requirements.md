@@ -10,7 +10,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | ID | Requirement |
 |---|---|
 | FR-1 | The Intro screen shows a dart target, an arrow that hits it, and the title "HIT WIT". A Start button opens the Main Menu. |
-| FR-2 | The Main Menu lists the topics: Entertainment (Serials, Advertisements, Cricket, Players), Miscellaneous, Computers, Science, Movies. Entertainment opens its four sub-topics. |
+| FR-2 | The Main Menu lists the topics: Entertainment (Serials, Advertisements, Cricket, Players), Miscellaneous, Computers, Science, Movies (Hollywood, Bollywood). Entertainment opens its four sub-topics. Movies opens two: Hollywood and Bollywood. |
 | FR-3 | The Main Menu also has Help and Exit. Exit returns to the Intro. |
 | FR-4 | After the player picks a topic, the Level screen offers Novice and Expert. |
 | FR-5 | The Help screen explains the goal, both levels, hits, hints, the clock and the score formula. |
@@ -39,7 +39,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | ID | Requirement |
 |---|---|
 | FR-18 | Answers live in `data/words/<topic>.json`. Each entry has an `answer` and exactly 2 `hints`. |
-| FR-19 | Version 1 has 8 topics with about 15 answers each. The owner reviews and edits the drafts. |
+| FR-19 | Version 1 has 9 topics (Serials, Advertisements, Cricket, Players, Hollywood, Bollywood, Miscellaneous, Computers, Science) with about 15 answers each. The owner reviews and edits the drafts. |
 
 ## Settings (one file, no magic numbers in code)
 | Setting | Value |
