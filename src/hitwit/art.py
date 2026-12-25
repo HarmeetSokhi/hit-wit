@@ -173,6 +173,22 @@ _SPACE_WIDTH = 18
 _PADDING = 4
 
 
+def _advance(char: str) -> int:
+    """How far the next block starts after this character."""
+    if is_letter(char):
+        return _BLOCK_WIDTH + _BLOCK_GAP
+    if char.isspace():
+        return _SPACE_WIDTH
+    return _MARK_WIDTH + _BLOCK_GAP
+
+
+def blocks_width(blocks: Sequence[Block]) -> int:
+    """The natural width of the answer picture, in the same units as its view box."""
+    if not blocks:
+        return 2 * _PADDING
+    return _PADDING + sum(_advance(b.char) for b in blocks) - _BLOCK_GAP + _PADDING
+
+
 def blocks_svg(blocks: Sequence[Block]) -> str:
     """One block for each letter of the answer, with spaces as gaps and punctuation shown.
 
@@ -206,7 +222,7 @@ def blocks_svg(blocks: Sequence[Block]) -> str:
                 f'fill="#1b1b1b">{escape(block.char)}</text>'
             )
             cursor += _MARK_WIDTH + _BLOCK_GAP
-    width = cursor - _BLOCK_GAP + _PADDING if blocks else 2 * _PADDING
+    width = blocks_width(blocks)
     height = _BLOCK_HEIGHT + 2 * _PADDING
     return (
         f'<svg {_NS} viewBox="0 0 {width} {height}" role="img">'

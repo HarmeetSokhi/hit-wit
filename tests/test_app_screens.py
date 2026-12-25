@@ -64,28 +64,68 @@ def test_S11_AC1_the_menu_offers_every_topic_plus_help_and_exit():
 
 def test_S11_AC1_the_menu_shows_the_five_topic_areas():
     at = click(open_app(), "start")
-    shown = {e.label for e in at.expander} | {b.label for b in at.button}
+    shown = {s.value for s in at.subheader} | {b.label for b in at.button}
     for item in MENU_ITEMS:
         assert item.label in shown, item.label
 
 
-def test_ADR0008_entertainment_is_an_open_group_holding_its_four_sub_topics():
-    at = click(open_app(), "start")
-    assert [e.label for e in at.expander] == ["Entertainment"]
-    group = at.expander[0]
-    assert group.proto.expanded is True
-    assert [b.key for b in group.button] == [
-        "topic_serials",
-        "topic_advertisements",
-        "topic_cricket",
-        "topic_players",
-    ]
+def buttons_under_each_heading(at) -> dict[str, list[str]]:
+    """Group the menu's button keys by the heading above them, in screen order."""
+    groups: dict[str, list[str]] = {}
+    current = None
+    for element in at.main:
+        if element.type == "subheader":
+            current = element.value
+            groups[current] = []
+        elif element.type == "button" and current is not None:
+            groups[current].append(element.key)
+    return groups
 
 
-def test_ADR0008_help_and_exit_sit_outside_the_entertainment_group():
+def test_ADR0008_the_menu_has_two_open_groups_with_headings():
     at = click(open_app(), "start")
-    inside = {b.key for b in at.expander[0].button}
-    assert not {"help", "exit", "topic_movies", "topic_science"} & inside
+    assert buttons_under_each_heading(at) == {
+        "Entertainment": [
+            "topic_serials",
+            "topic_advertisements",
+            "topic_cricket",
+            "topic_players",
+        ],
+        "More topics": [
+            "topic_miscellaneous",
+            "topic_computers",
+            "topic_science",
+            "topic_movies",
+            "help",
+            "exit",
+        ],
+    }
+
+
+def test_ADR0008_nothing_on_the_menu_collapses():
+    at = click(open_app(), "start")
+    assert len(at.expander) == 0
+
+
+def test_ADR0008_every_topic_tile_has_an_icon():
+    at = click(open_app(), "start")
+    for key in playable_topic_keys():
+        assert at.button(key=f"topic_{key}").proto.icon.startswith(":material/"), key
+
+
+def test_ADR0008_topic_tiles_are_not_in_columns_that_stack_on_a_phone():
+    at = click(open_app(), "start")
+    in_columns = {b.key for column in at.columns for b in column.button}
+    assert not {f"topic_{k}" for k in playable_topic_keys()} & in_columns
+
+
+def test_ADR0008_the_level_choices_are_icon_tiles_outside_stacking_columns():
+    at = click(click(open_app(), "start"), "topic_cricket")
+    for key in ("level_novice", "level_expert"):
+        assert at.button(key=key).proto.icon.startswith(":material/"), key
+    assert not {"level_novice", "level_expert"} & {
+        b.key for column in at.columns for b in column.button
+    }
 
 
 def test_S11_AC2_entertainment_sub_topics_are_buttons_with_their_labels():

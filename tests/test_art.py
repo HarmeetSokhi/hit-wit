@@ -337,3 +337,23 @@ def test_ADR0008_the_clock_description_uses_the_singular_for_one_second():
 def test_ADR0008_the_bulb_description_says_on_or_off():
     assert bulb_alt(True) == "Hint bulb: on"
     assert bulb_alt(False) == "Hint bulb: off"
+
+
+# --- The natural width of the answer picture (so short answers are not blown up) ---
+
+from hitwit.art import blocks_width  # noqa: E402
+
+
+def test_ADR0008_blocks_width_matches_the_width_in_the_view_box():
+    for blocks in (
+        [],
+        [hidden("a")],
+        [hidden("a"), shown(" "), hidden("b"), shown("-"), shown("3")],
+        [hidden(c) for c in "abcdefghijklmnop"],
+    ):
+        view_box_width = float(parse(blocks_svg(blocks)).get("viewBox").split()[2])
+        assert blocks_width(blocks) == view_box_width
+
+
+def test_ADR0008_a_longer_answer_has_a_bigger_natural_width():
+    assert blocks_width([hidden("a")] * 3) < blocks_width([hidden("a")] * 10)

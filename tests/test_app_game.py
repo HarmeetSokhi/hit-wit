@@ -299,3 +299,25 @@ def test_ADR0008_the_result_picture_has_alt_text(clock, one_answer):
     click(at, "letter_A")
     click(at, "letter_B")
     assert alt_texts(at) == ["2 of 2 letters found"]
+
+
+# --- A compact game screen that does not become a long column on a phone ---
+
+
+def test_ADR0008_the_game_screen_uses_no_stacking_columns(clock, one_answer):
+    for level in ("novice", "expert"):
+        at = start_game(level=level)
+        assert len(at.columns) == 0, level
+
+
+def test_ADR0008_the_counters_stay_together_in_one_row(clock, one_answer):
+    at = start_game()
+    order = [el.type for el in at.main]
+    first = order.index("metric")
+    assert order[first : first + 3] == ["metric", "metric", "metric"]
+    assert [m.label for m in at.metric] == ["Correct", "Miss", "Hits left"]
+
+
+def test_ADR0008_the_picture_order_is_blocks_then_bulb_then_clock(clock, one_answer):
+    at = start_game()
+    assert alt_texts(at) == ["0 of 2 letters found", "Hint bulb: off", "120 seconds left"]

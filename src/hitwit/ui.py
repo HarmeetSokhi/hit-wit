@@ -16,6 +16,7 @@ from hitwit.art import (
     TARGET_ALT,
     blocks_alt,
     blocks_svg,
+    blocks_width,
     bulb_alt,
     bulb_svg,
     clock_alt,
@@ -32,7 +33,10 @@ from hitwit.words import Topic, load_all_topics
 ROOT = Path(__file__).resolve().parents[2]
 _LETTER_MIN_WIDTH = 56  # pixels: the grid fits as many letters as this allows in each row
 _CLOCK_REFRESH_SECONDS = 1
-_CLOCK_PICTURE_WIDTH = 110
+_BLOCKS_SCALE = 1.5  # answer blocks are drawn this much bigger than their natural size
+_PICTURE_WIDTH = 100  # pixels: the bulb and the clock
+_RESULT_BUTTON_MIN_WIDTH = 170  # pixels: wide enough for 'Change topic or level'
+_STATUS_MIN_WIDTH = 140  # pixels: the bulb and the clock stay side by side down to a phone
 _RESULT_MESSAGES = {
     Result.SOLVED: "YOU DID IT",
     Result.HITS_OVER: "HITS OVER",
@@ -121,6 +125,15 @@ def _label_for(key: str) -> str:
     return key
 
 
+def _answer_picture(blocks: list[Block]) -> None:
+    """The answer blocks at a sensible size: not blown up to fill a wide screen."""
+    st.image(
+        blocks_svg(blocks),
+        width=round(blocks_width(blocks) * _BLOCKS_SCALE),
+        alt=blocks_alt(blocks),
+    )
+
+
 def _intro(flow: Flow) -> None:
     st.title("HIT WIT")
     st.image(target_svg(), width="stretch", alt=TARGET_ALT)
@@ -128,27 +141,41 @@ def _intro(flow: Flow) -> None:
     st.button("Start", key="start", on_click=flow.start)
 
 
-_CHEVRON = ":material/chevron_right:"
+_TILE_MIN_WIDTH = 150  # pixels: tiles reflow from one column on a phone to several on a laptop
+_OTHER_TOPICS_HEADING = "More topics"
+_TOPIC_ICONS = {
+    "serials": ":material/tv:",
+    "advertisements": ":material/campaign:",
+    "cricket": ":material/sports_cricket:",
+    "players": ":material/person:",
+    "miscellaneous": ":material/category:",
+    "computers": ":material/computer:",
+    "science": ":material/science:",
+    "movies": ":material/movie:",
+}
 
 
-def _row_button(label: str, key: str, on_click, args=()) -> None:
-    """A full-width row with a chevron: the compact list look (ADR 0008)."""
-    st.button(label, key=key, icon=_CHEVRON, width="stretch", on_click=on_click, args=args)
+def _tile(label: str, key: str, icon: str, on_click, args=()) -> None:
+    """A full-width tile button: native Streamlit only, no custom CSS (ADR 0008)."""
+    st.button(label, key=key, icon=icon, width="stretch", on_click=on_click, args=args)
 
 
-def _topic_button(flow: Flow, item: MenuItem) -> None:
-    _row_button(item.label, f"topic_{item.key}", flow.pick_topic, (item.key,))
+def _topic_tile(flow: Flow, item: MenuItem) -> None:
+    _tile(item.label, f"topic_{item.key}", _TOPIC_ICONS[item.key], flow.pick_topic, (item.key,))
 
 
 def _menu(flow: Flow) -> None:
     st.header("Main menu")
-    for item in MENU_ITEMS:
-        if item.children:
-            with st.expander(item.label, expanded=True):
-                for child in item.children:
-                    _topic_button(flow, child)
-        else:
-            _topic_button(flow, item)
+    groups = [(item.label, item.children) for item in MENU_ITEMS if item.children]
+    loose = tuple(item for item in MENU_ITEMS if not item.children)
+    if loose:
+        groups.append((_OTHER_TOPICS_HEADING, loose))
+    for heading, items in groups:
+        with st.container(border=True):
+            st.subheader(heading)
+            with st.grid("auto", min_column_width=_TILE_MIN_WIDTH, gap="small"):
+                for item in items:
+                    _topic_tile(flow, item)
     with st.container(horizontal=True):
         st.button("Help", key="help", type="tertiary", icon=":material/help:", on_click=flow.open_help)
         st.button("Exit", key="exit", type="tertiary", icon=":material/logout:", on_click=flow.exit)
@@ -157,8 +184,9 @@ def _menu(flow: Flow) -> None:
 def _level(flow: Flow) -> None:
     st.header("Choose your level")
     st.subheader(f"Topic: {_label_for(flow.topic or '')}")
-    _row_button("Novice", "level_novice", flow.pick_level, (Level.NOVICE,))
-    _row_button("Expert", "level_expert", flow.pick_level, (Level.EXPERT,))
+    with st.grid("auto", min_column_width=_TILE_MIN_WIDTH, gap="small"):
+        _tile("Novice", "level_novice", ":material/school:", flow.pick_level, (Level.NOVICE,))
+        _tile("Expert", "level_expert", ":material/bolt:", flow.pick_level, (Level.EXPERT,))
     st.button("Back", key="back", type="tertiary", icon=":material/arrow_back:", on_click=flow.back)
 
 
@@ -173,7 +201,7 @@ def _clock_panel(flow: Flow) -> None:
     seconds = game.seconds_left
     st.image(
         clock_svg(seconds, _settings().clock_seconds),
-        width=_CLOCK_PICTURE_WIDTH,
+        width=_PICTURE_WIDTH,
         alt=clock_alt(seconds),
     )
     unit = "second" if seconds == 1 else "seconds"
@@ -226,12 +254,18 @@ def _game(flow: Flow) -> None:
     settings = _settings()
     level = flow.level.value.title() if flow.level else ""
     st.header(f"{_label_for(flow.topic or '')} - {level}")
-    st.image(blocks_svg(game.blocks), width="stretch", alt=blocks_alt(game.blocks))
+    _answer_picture(list(game.blocks))
 
-    bulb, counters, clock = st.columns(3)
-    with bulb:
+    with st.container(horizontal=True):
+        st.metric("Correct", game.correct)
+        st.metric("Miss", game.miss)
+        st.metric("Hits left", game.hits_left)
+
+    # The hint bulb and the clock sit side by side, even on a phone (columns would stack).
+    status = st.grid("auto", min_column_width=_STATUS_MIN_WIDTH, gap="small")
+    with status.cell():
         lit = game.hints_used > 0
-        st.image(bulb_svg(lit), width=_CLOCK_PICTURE_WIDTH, alt=bulb_alt(lit))
+        st.image(bulb_svg(lit), width=_PICTURE_WIDTH, alt=bulb_alt(lit))
         st.button(
             f"Hint (costs {settings.hint_cost} points)",
             key="hint",
@@ -239,11 +273,7 @@ def _game(flow: Flow) -> None:
             on_click=_on_hint,
             args=(flow,),
         )
-    with counters:
-        st.metric("Correct", game.correct)
-        st.metric("Miss", game.miss)
-        st.metric("Hits left", game.hits_left)
-    with clock:
+    with status.cell():
         _clock_panel(flow)
 
     for hint in game.hints_shown:
@@ -255,17 +285,15 @@ def _game(flow: Flow) -> None:
 def _result(flow: Flow) -> None:
     game = st.session_state["game"]
     st.header(_RESULT_MESSAGES[game.result])
-    whole_answer = [Block(ch, True) for ch in game.answer]
-    st.image(blocks_svg(whole_answer), width="stretch", alt=blocks_alt(whole_answer))
+    _answer_picture([Block(ch, True) for ch in game.answer])
     st.markdown(f"The answer was: **{game.answer}**")
     st.subheader(f"SCORE: {game.score}")
-    again, change, leave = st.columns(3)
-    with again:
-        st.button("Play again", key="play_again", on_click=_play_again, args=(flow,))
-    with change:
-        st.button("Change topic or level", key="change", on_click=_change, args=(flow,))
-    with leave:
-        st.button("Quit", key="quit", on_click=_quit, args=(flow,))
+    with st.grid("auto", min_column_width=_RESULT_BUTTON_MIN_WIDTH, gap="small"):
+        st.button("Play again", key="play_again", width="stretch", on_click=_play_again, args=(flow,))
+        st.button(
+            "Change topic or level", key="change", width="stretch", on_click=_change, args=(flow,)
+        )
+        st.button("Quit", key="quit", width="stretch", on_click=_quit, args=(flow,))
 
 
 def _help(flow: Flow) -> None:
@@ -273,7 +301,7 @@ def _help(flow: Flow) -> None:
     for section in help_sections(_settings()):
         st.subheader(section.title)
         st.markdown("\n".join(f"- {line}" for line in section.lines))
-    st.button("Back", key="back", on_click=flow.back)
+    st.button("Back", key="back", type="tertiary", icon=":material/arrow_back:", on_click=flow.back)
 
 
 _PAGES = {
