@@ -38,8 +38,11 @@ def help_sections(settings: Settings) -> tuple[HelpSection, ...]:
             "Hits",
             (
                 "Every guess uses one hit, whether it is right or wrong.",
-                f"You get the number of letters in the answer, plus {s.hit_margin_novice} "
-                f"hits on Novice or plus {s.hit_margin_expert} hits on Expert.",
+                "You start with one hit for each different letter in the answer, plus "
+                f"{s.hit_margin_novice} spare hits on Novice or {s.hit_margin_expert} spare hits "
+                "on Expert.",
+                f"So you can miss {s.hit_margin_novice} times on Novice or "
+                f"{s.hit_margin_expert} times on Expert and still win.",
                 "Spaces and punctuation are shown for you and do not count.",
             ),
         ),

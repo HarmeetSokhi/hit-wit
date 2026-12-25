@@ -54,7 +54,9 @@ def test_S12_AC1_help_names_both_levels():
 def test_S12_AC2_the_default_numbers_appear_in_the_right_sections():
     sections = {s.title: " ".join(s.lines) for s in help_sections(SETTINGS)}
     assert "120 seconds" in sections["Clock"]
-    assert "plus 6" in sections["Hits"] and "plus 3" in sections["Hits"]
+    assert "6 spare hits" in sections["Hits"] and "3 spare hits" in sections["Hits"]
+    assert "miss 6 times on Novice or 3 times on Expert" in sections["Hits"]
+    assert "one hit for each different letter" in sections["Hits"]
     assert "costs 100 points" in sections["Hints"]
     assert "6 letters at a time" in sections["Levels"]
     score = sections["Score"]
@@ -66,7 +68,8 @@ def test_S12_AC2_the_default_numbers_appear_in_the_right_sections():
 def test_S12_AC2_changing_a_setting_changes_the_help():
     sections = {s.title: " ".join(s.lines) for s in help_sections(CUSTOM)}
     assert "45 seconds" in sections["Clock"]
-    assert "plus 7" in sections["Hits"] and "plus 4" in sections["Hits"]
+    assert "7 spare hits" in sections["Hits"] and "4 spare hits" in sections["Hits"]
+    assert "miss 7 times on Novice or 4 times on Expert" in sections["Hits"]
     assert "costs 9 points" in sections["Hints"]
     assert "4 letters at a time" in sections["Levels"]
     score = sections["Score"]

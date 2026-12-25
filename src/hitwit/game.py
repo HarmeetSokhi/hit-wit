@@ -64,8 +64,9 @@ class Game:
             if level is Level.NOVICE
             else settings.hit_margin_expert
         )
-        letter_count = sum(1 for ch in entry.answer if is_letter(ch))
-        self._hits_left = letter_count + margin
+        # One hit for each different letter, plus a margin: a perfect game always ends with the
+        # margin left, whatever the word (ADR 0003).
+        self._hits_left = len(self._letters) + margin
         self._guessed: frozenset[str] = frozenset()
         self._correct = 0
         self._miss = 0

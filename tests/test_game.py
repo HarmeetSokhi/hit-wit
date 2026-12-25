@@ -33,26 +33,53 @@ def test_S3_AC1_spaces_are_shown_from_the_start():
     assert shown(game) == "___ ___"
 
 
-def test_S4_AC1_novice_hits_are_letters_plus_six():
-    game = Game(entry("Chess"), Level.NOVICE, SETTINGS)  # 5 letters
-    assert game.hits_left == 5 + 6
+def test_S4_AC1_novice_hits_are_the_different_letters_plus_six():
+    game = Game(entry("Chess"), Level.NOVICE, SETTINGS)  # C, H, E, S: 4 different letters
+    assert game.hits_left == 4 + 6
 
 
-def test_S4_AC1_expert_hits_are_letters_plus_three():
+def test_S4_AC1_expert_hits_are_the_different_letters_plus_three():
     game = Game(entry("Chess"), Level.EXPERT, SETTINGS)
-    assert game.hits_left == 5 + 3
+    assert game.hits_left == 4 + 3
 
 
-def test_S4_AC4_only_letters_count_towards_hits():
-    game = Game(entry("Hit Wit"), Level.NOVICE, SETTINGS)  # 6 letters, 1 space
-    assert game.hits_left == 6 + 6
+def test_S4_AC4_repeated_letters_and_non_letters_add_nothing():
+    game = Game(entry("Hit Wit"), Level.NOVICE, SETTINGS)  # H, I, T, W; a space and repeats
+    assert game.hits_left == 4 + 6
 
 
 def test_S4_AC1_hit_margin_comes_from_settings():
     from dataclasses import replace
 
     custom = replace(SETTINGS, hit_margin_novice=1)
-    assert Game(entry("Chess"), Level.NOVICE, custom).hits_left == 6
+    assert Game(entry("Chess"), Level.NOVICE, custom).hits_left == 4 + 1
+
+
+def test_S4_AC6_a_repeated_letter_does_not_add_hits():
+    assert (
+        Game(entry("Banana"), Level.NOVICE, SETTINGS).hits_left
+        == Game(entry("Ban"), Level.NOVICE, SETTINGS).hits_left
+        == 3 + 6
+    )
+
+
+def test_S4_AC6_upper_and_lower_case_are_the_same_letter():
+    assert Game(entry("AaBb"), Level.NOVICE, SETTINGS).hits_left == 2 + 6
+
+
+def play_perfectly(game: Game, answer: str) -> None:
+    for letter in dict.fromkeys(answer.lower()):  # each different letter once, in order
+        if letter.isalpha():
+            game.guess(letter)
+
+
+@pytest.mark.parametrize("answer", ["Ab", "Banana", "Mississippi", "Hit Wit", "Mughal-E-Azam", "3 Idiots"])
+@pytest.mark.parametrize("level,margin", [(Level.NOVICE, 6), (Level.EXPERT, 3)])
+def test_S4_AC5_a_perfect_game_ends_with_the_margin_left_on_every_answer(answer, level, margin):
+    game = Game(entry(answer), level, SETTINGS)
+    play_perfectly(game, answer)
+    assert game.result is Result.SOLVED
+    assert game.hits_left == margin
 
 
 def test_S3_AC1_new_game_has_clean_counters_and_no_result():

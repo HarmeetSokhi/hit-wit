@@ -45,10 +45,10 @@ As a player, I want to guess letters and see matches revealed.
 As a player, I want to see how many guesses I have used and left.
 | AC | Criterion | FR |
 |---|---|---|
-| S4-AC1 | Hits at the start = number of A-Z letters in the answer + 6 (Novice) or + 3 (Expert). | FR-11 |
+| S4-AC1 | Hits at the start = number of different A-Z letters in the answer + 6 (Novice) or + 3 (Expert). | FR-11 |
 | S4-AC2 | Every accepted guess lowers Hits Left by 1, right or wrong. | FR-10 |
 | S4-AC3 | Correct counts guesses that matched at least one block. Miss counts the others. Correct + Miss = hits used. | FR-10 |
-| S4-AC4 | An answer such as "Hit Wit" counts 6 letters, not 7. | FR-7, 11 |
+| S4-AC4 | Repeated letters and non-letters add nothing: "Hit Wit" has 4 different letters (H, I, T, W), so it starts with 4 + 6 hits on Novice. | FR-7, 11 |
 
 ### S5 Results
 As a player, I want the game to tell me clearly how it ended.
@@ -195,3 +195,10 @@ As the owner, I want a link to give to friends.
 | A5 | Expert scrolls 1 letter at a time. | S9 |
 | A6 | Hint requests after both hints are used cost nothing. | S8-AC2 |
 | A7 | Answers need at least one letter A-Z. | S2-AC2 |
+
+## Added: fairness of the hit rule
+
+| AC | Criterion | FR |
+|---|---|---|
+| S4-AC5 | A perfect game (no misses, no hints) ends with the same hits left on every answer: the margin for the level. | FR-11 |
+| S4-AC6 | A repeated letter does not add hits: "Banana" and "Ban" start with the same hits. | FR-11 |

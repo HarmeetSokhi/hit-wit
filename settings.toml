@@ -3,7 +3,8 @@
 # Seconds allowed for one game.
 clock_seconds = 120
 
-# Extra hits on top of the answer length (ADR 0003).
+# Spare hits on top of one hit for each different letter in the answer (ADR 0003).
+# A player can miss this many times and still win.
 hit_margin_novice = 6
 hit_margin_expert = 3
 

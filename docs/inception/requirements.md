@@ -23,7 +23,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | FR-8 | Novice shows all 26 letters in a grid. Expert shows a window of 6 letters with scroll buttons. |
 | FR-9 | A guess reveals every matching block. A letter cannot be guessed twice. |
 | FR-10 | Every guess uses one hit, right or wrong. The screen shows Correct, Miss and Hits Left. |
-| FR-11 | Hits at the start: answer length plus 6 (Novice) or plus 3 (Expert). Answer length counts letters A-Z only. |
+| FR-11 | Hits at the start: the number of different letters A-Z in the answer, plus 6 (Novice) or plus 3 (Expert). Spaces, punctuation and digits do not count (ADR 0003). |
 | FR-12 | The clock starts when the puzzle appears and counts down from 120 seconds. It updates live and cannot be paused. A browser refresh ends the game (ADR 0007). |
 | FR-13 | The hint button shows Hint 1, then Hint 2. A shown hint stays on screen. |
 
