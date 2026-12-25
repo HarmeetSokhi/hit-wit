@@ -9,14 +9,31 @@ from hitwit.words import WordsError, load_all_topics, load_topic
 ROOT = Path(__file__).resolve().parents[1]
 SHIPPED_TOPICS = {
     "serials",
-    "advertisements",
+    "ads_india",
+    "ads_australia",
+    "ads_international",
     "cricket",
     "players",
+    "cricket_international",
+    "hollywood",
+    "bollywood",
     "miscellaneous",
     "computers",
     "science",
-    "hollywood",
-    "bollywood",
+}
+FULL_NAMES = {
+    "serials": "Serials",
+    "ads_india": "Indian ads",
+    "ads_australia": "Australian ads",
+    "ads_international": "International ads",
+    "cricket": "Cricket terms",
+    "players": "Cricket players",
+    "cricket_international": "International cricket",
+    "hollywood": "Hollywood",
+    "bollywood": "Bollywood",
+    "miscellaneous": "Miscellaneous",
+    "computers": "Computers",
+    "science": "Science",
 }
 
 
@@ -98,12 +115,24 @@ def test_S2_AC2_load_all_topics_fails_when_any_file_is_bad(tmp_path):
         load_all_topics(tmp_path)
 
 
-def test_S2_AC6_hollywood_and_bollywood_each_have_fifteen_answers():
+def test_S2_AC6_every_shipped_topic_has_exactly_fifteen_answers():
     topics = load_all_topics(ROOT / "data" / "words")
-    assert len(topics["hollywood"].entries) == 15
-    assert len(topics["bollywood"].entries) == 15
-    assert topics["hollywood"].name == "Hollywood"
-    assert topics["bollywood"].name == "Bollywood"
+    assert {k: len(v.entries) for k, v in topics.items()} == {k: 15 for k in SHIPPED_TOPICS}
+
+
+def test_S11_AC6_every_shipped_topic_has_its_full_name():
+    topics = load_all_topics(ROOT / "data" / "words")
+    assert {k: v.name for k, v in topics.items()} == FULL_NAMES
+
+
+def test_S2_AC6_no_answer_appears_in_two_topics():
+    topics = load_all_topics(ROOT / "data" / "words")
+    seen: dict[str, str] = {}
+    for key, topic in topics.items():
+        for entry in topic.entries:
+            name = entry.answer.lower()
+            assert name not in seen, f"{entry.answer!r} is in both {seen[name]} and {key}"
+            seen[name] = key
 
 
 def test_S2_AC6_shipped_hints_do_not_give_the_answer_away():

@@ -39,6 +39,7 @@ Source: `docs/original/hit-wit-design-doc.pdf`. The PDF has a design doc and scr
 | Architecture | Pure-Python game core (no UI imports) plus a thin Streamlit UI |
 | Keyboard hotkeys | Letter buttons first. Hotkeys later, as an optional extra. |
 | Movies | Split into Hollywood and Bollywood, at the owner's request after version 1 was playable. |
+| Audience | Friends and colleagues in India, Australia and the US. Advertisements gets India, Australia and International sections, and Cricket gets Terms, Players and International (ADR 0009). |
 | Repo | Personal GitHub, private. Pushes done by the owner. |
 
 ## Open questions (for the grilling session)

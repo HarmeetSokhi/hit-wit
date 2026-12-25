@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from hitwit.flow import MENU_ITEMS, Flow, FlowError, Screen, playable_topic_keys
+from hitwit.flow import MENU_ITEMS, Flow, FlowError, Screen, playable_topic_keys, topic_title
 from hitwit.game import Level
 from hitwit.words import load_all_topics
 
@@ -23,14 +23,27 @@ def test_S11_AC1_main_menu_lists_the_five_topic_areas_in_order():
     ]
 
 
-def test_S11_AC2_entertainment_has_its_four_sub_topics():
+def test_S11_AC2_entertainment_holds_serials_and_two_sections():
     entertainment = MENU_ITEMS[0]
-    assert [c.label for c in entertainment.children] == [
-        "Serials",
-        "Advertisements",
-        "Cricket",
-        "Players",
-    ]
+    assert [c.label for c in entertainment.children] == ["Serials", "Advertisements", "Cricket"]
+    assert [bool(c.children) for c in entertainment.children] == [False, True, True]
+
+
+def section(group_label: str, section_label: str):
+    entertainment = MENU_ITEMS[0]
+    return next(c for c in entertainment.children if c.label == section_label)
+
+
+def test_S11_AC2_advertisements_has_india_australia_and_international():
+    ads = section("Entertainment", "Advertisements")
+    assert [c.label for c in ads.children] == ["India", "Australia", "International"]
+    assert [c.key for c in ads.children] == ["ads_india", "ads_australia", "ads_international"]
+
+
+def test_S11_AC2_cricket_has_terms_players_and_international():
+    cricket = section("Entertainment", "Cricket")
+    assert [c.label for c in cricket.children] == ["Terms", "Players", "International"]
+    assert [c.key for c in cricket.children] == ["cricket", "players", "cricket_international"]
 
 
 def test_S11_AC2_only_entertainment_and_movies_have_sub_topics():
@@ -48,11 +61,33 @@ def test_S11_AC1_every_playable_menu_entry_has_a_word_file():
     assert set(playable_topic_keys()) == set(topics)
 
 
-def test_S11_AC1_menu_labels_match_the_topic_names_in_the_word_files():
+def test_S11_AC1_every_topic_title_matches_the_topic_name_in_its_word_file():
     topics = load_all_topics(ROOT / "data" / "words")
-    leaves = [c for item in MENU_ITEMS for c in (item.children or (item,))]
-    for leaf in leaves:
-        assert leaf.label == topics[leaf.key].name
+    for key in playable_topic_keys():
+        assert topic_title(key) == topics[key].name, key
+
+
+def test_S11_AC6_a_tile_label_can_be_short_but_the_topic_title_is_full():
+    assert topic_title("ads_india") == "Indian ads"
+    assert topic_title("ads_australia") == "Australian ads"
+    assert topic_title("ads_international") == "International ads"
+    assert topic_title("cricket") == "Cricket terms"
+    assert topic_title("players") == "Cricket players"
+    assert topic_title("cricket_international") == "International cricket"
+    assert topic_title("hollywood") == "Hollywood"
+    assert topic_title("serials") == "Serials"
+
+
+def test_S11_AC6_an_unknown_topic_has_no_title():
+    with pytest.raises(FlowError, match="nonsense"):
+        topic_title("nonsense")
+
+
+def test_S11_AC8_no_two_topics_share_a_title_and_no_topic_is_listed_twice():
+    keys = playable_topic_keys()
+    assert len(keys) == len(set(keys)) == 12
+    titles = [topic_title(k) for k in keys]
+    assert len(titles) == len(set(titles))
 
 
 # --- Moving between screens ------------------------------------------------
@@ -105,11 +140,12 @@ def test_S11_AC3_a_group_name_cannot_be_picked_as_a_topic():
     assert flow.screen is Screen.MENU
 
 
-def test_S11_AC3_the_movies_group_name_cannot_be_picked_as_a_topic():
+@pytest.mark.parametrize("group", ["movies", "advertisements", "cricket_group"])
+def test_S11_AC7_a_group_name_cannot_be_picked_as_a_topic(group):
     flow = Flow()
     flow.start()
-    with pytest.raises(FlowError, match="movies"):
-        flow.pick_topic("movies")
+    with pytest.raises(FlowError, match=group):
+        flow.pick_topic(group)
     assert flow.screen is Screen.MENU
 
 

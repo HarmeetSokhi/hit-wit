@@ -10,7 +10,7 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | ID | Requirement |
 |---|---|
 | FR-1 | The Intro screen is centred. It shows the title "HIT WIT", a dart target with an arrow that hits it, a one-line promise, and how many topics and levels there are. Start is the one highlighted button, and it opens the Main Menu. |
-| FR-2 | The Main Menu lists the topics: Entertainment (Serials, Advertisements, Cricket, Players), Miscellaneous, Computers, Science, Movies (Hollywood, Bollywood). Entertainment opens its four sub-topics. Movies opens two: Hollywood and Bollywood. |
+| FR-2 | The Main Menu groups the topics. **Entertainment** holds Serials, Advertisements (India, Australia, International) and Cricket (Terms, Players, International). **Movies** holds Hollywood and Bollywood. **More topics** holds Miscellaneous, Computers and Science. Help and Exit sit below. |
 | FR-3 | The Main Menu also has Help and Exit. Exit returns to the Intro. |
 | FR-4 | After the player picks a topic, the Level screen offers Novice and Expert. |
 | FR-5 | The Help screen explains the goal, both levels, hits, hints, the clock and the score formula. |
@@ -43,7 +43,8 @@ Terms are defined in `GLOSSARY.md`. Decisions are in `docs/adr/`.
 | ID | Requirement |
 |---|---|
 | FR-18 | Answers live in `data/words/<topic>.json`. Each entry has an `answer` and exactly 2 `hints`. |
-| FR-19 | Version 1 has 9 topics (Serials, Advertisements, Cricket, Players, Hollywood, Bollywood, Miscellaneous, Computers, Science) with about 15 answers each. The owner reviews and edits the drafts. |
+| FR-19 | Version 1 has 12 topics (Serials; Indian, Australian and International ads; Cricket terms, Cricket players and International cricket; Hollywood; Bollywood; Miscellaneous; Computers; Science) with 15 answers each. The owner reviews and edits the drafts. |
+| FR-24 | The game is written for friends and colleagues in India, Australia and the US (ADR 0009). Advertisements and cricket come in regional sections, and the screens name a topic in full, such as "Indian ads" or "International cricket". |
 
 ## Settings (one file, no magic numbers in code)
 | Setting | Value |

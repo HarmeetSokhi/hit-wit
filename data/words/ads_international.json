@@ -1,0 +1,20 @@
+{
+  "topic": "International ads",
+  "entries": [
+    {"answer": "Nike", "hints": ["Its tagline is Just Do It", "A swoosh is its logo"]},
+    {"answer": "McDonald's", "hints": ["I'm lovin' it", "Golden arches"]},
+    {"answer": "Coca-Cola", "hints": ["Red cans and a polar bear in its ads", "A fizzy drink first sold in Atlanta"]},
+    {"answer": "Apple", "hints": ["Think different", "Its logo is a bitten fruit"]},
+    {"answer": "Lays", "hints": ["Bet you can't eat just one", "A brand of potato chips"]},
+    {"answer": "KFC", "hints": ["Finger lickin' good", "Founded by Colonel Sanders"]},
+    {"answer": "Adidas", "hints": ["Impossible is nothing", "Three stripes"]},
+    {"answer": "Red Bull", "hints": ["Gives you wings", "An energy drink from Austria in a slim silver and blue can"]},
+    {"answer": "Burger King", "hints": ["Have it your way", "Its famous burger is the Whopper"]},
+    {"answer": "Subway", "hints": ["Eat fresh", "Sandwiches built as you watch"]},
+    {"answer": "BMW", "hints": ["The ultimate driving machine", "A German carmaker with a blue and white roundel"]},
+    {"answer": "Mastercard", "hints": ["A card with two overlapping circles, red and yellow", "Its Priceless ads say some things money can't buy"]},
+    {"answer": "De Beers", "hints": ["A diamond is forever", "A diamond company founded in South Africa"]},
+    {"answer": "Volkswagen", "hints": ["Think small, said its famous 1959 ad", "A German maker of the Beetle"]},
+    {"answer": "Visa", "hints": ["It's everywhere you want to be", "A payment card in blue and gold"]}
+  ]
+}

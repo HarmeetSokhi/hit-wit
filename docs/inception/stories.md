@@ -25,7 +25,7 @@ As a player, I want a fresh answer each game, so I do not see the same one twice
 | S2-AC3 | Drawing answers from a topic gives each one once before any repeats. | FR-6 |
 | S2-AC4 | When the list is used up, it reshuffles. The first answer of the new cycle differs from the last of the old cycle when the topic has more than one answer. | FR-6 |
 | S2-AC5 | A topic with one answer returns that answer every time, with no error. | FR-6 |
-| S2-AC6 | A test checks all 9 shipped topic files and finds at least one answer in each. | FR-19 |
+| S2-AC6 | A test checks all 12 shipped topic files and finds 15 answers in each. No answer appears in two topics. | FR-19 |
 
 ---
 
@@ -132,8 +132,8 @@ As a player, I want a welcoming start and a clean way out.
 As a player, I want to pick a topic and a level.
 | AC | Criterion | FR |
 |---|---|---|
-| S11-AC1 | The Main Menu lists Entertainment, Miscellaneous, Computers, Science, Movies, Help and Exit. Movies opens its own group of two topics. | FR-2, 3 |
-| S11-AC2 | Entertainment shows Serials, Advertisements, Cricket and Players. Movies shows Hollywood and Bollywood. | FR-2 |
+| S11-AC1 | The Main Menu shows the groups Entertainment, Movies and More topics, then Help and Exit. | FR-2, 3 |
+| S11-AC2 | Entertainment shows Serials, then Advertisements (India, Australia, International) and Cricket (Terms, Players, International). Movies shows Hollywood and Bollywood. More topics shows Miscellaneous, Computers and Science. | FR-2 |
 | S11-AC3 | Picking a topic opens the Level screen with Novice and Expert. | FR-4 |
 | S11-AC4 | Picking a level starts a game for that topic and level. | FR-4 |
 | S11-AC5 | A smoke test visits every topic and level and starts a game without error. | FR-2, 4 |
@@ -215,3 +215,11 @@ As the owner, I want a link to give to friends.
 | S14-AC9 | A game that is not solved never becomes a best and never shows "New best!". | FR-21 |
 | S14-AC10 | Bests are kept for each topic and level separately. | FR-21 |
 | S14-AC11 | A solved game shows a sentence to copy: "I scored n on HIT WIT: <topic>, <level>. Can you beat it?" A game that is not solved shows none. | FR-22 |
+
+## Added: regional sections for the game's audience
+
+| AC | Criterion | FR |
+|---|---|---|
+| S11-AC6 | A section heading such as "India" or "Terms" is a button label only. The game and result screens, the best score and the share line use the full topic name: "Indian ads", "Australian ads", "International ads", "Cricket terms", "Cricket players" or "International cricket". | FR-24 |
+| S11-AC7 | A heading that groups topics (Entertainment, Advertisements, Cricket, Movies) cannot be picked as a topic. | FR-2 |
+| S11-AC8 | No two tiles on the menu lead to the same topic, and no two topics share a full name. | FR-2 |

@@ -22,7 +22,7 @@ def clock(monkeypatch):
 @pytest.fixture
 def one_answer(monkeypatch):
     """Every topic holds the single answer 'Ab', so a game is fully predictable."""
-    topics = {key: words("Ab") for key in ("cricket", "science", "hollywood")}
+    topics = {key: words("Ab") for key in ("cricket", "science", "hollywood", "ads_india", "ads_australia", "ads_international", "players", "cricket_international")}
     monkeypatch.setattr(ui, "_load_topics", lambda: topics)
 
 
@@ -38,7 +38,7 @@ def start_game(topic="cricket", level="novice"):
 
 def test_S13_AC1_the_game_screen_shows_the_topic_level_counters_and_clock(clock, one_answer):
     at = start_game("cricket", "novice")
-    assert "Cricket - Novice" in page_text(at)
+    assert "Cricket terms - Novice" in page_text(at)
     assert metrics(at) == {"Correct": "0", "Miss": "0", "Hits left": "8"}  # "Ab": 2 + 6
     assert "Time left: 120 seconds" in page_text(at)
     assert {"hint", "exit"} <= button_keys(at)
@@ -363,21 +363,21 @@ def test_S14_AC7_AC8_the_first_win_shows_the_best_and_new_best(clock, one_answer
     at = start_game()
     win(at)
     text = page_text(at)
-    assert "Best on Cricket, Novice: 2000" in text
+    assert "Best on Cricket terms, Novice: 2000" in text
     assert "New best!" in text
 
 
 def test_S14_AC11_a_win_shows_a_sentence_to_copy(clock, one_answer):
     at = start_game()
     win(at)
-    assert [c.value for c in at.code] == ["I scored 2000 on HIT WIT: Cricket, Novice. Can you beat it?"]
+    assert [c.value for c in at.code] == ["I scored 2000 on HIT WIT: Cricket terms, Novice. Can you beat it?"]
 
 
 def test_S14_AC11_the_sentence_uses_the_score_after_hints(clock, one_answer):
     at = start_game(level="expert")
     win(at, hint=True)
     assert [c.value for c in at.code] == [
-        "I scored 3500 on HIT WIT: Cricket, Expert. Can you beat it?"  # (1850 - 100) x 2
+        "I scored 3500 on HIT WIT: Cricket terms, Expert. Can you beat it?"  # (1850 - 100) x 2
     ]
 
 
@@ -388,7 +388,7 @@ def test_S14_AC8_a_lower_score_keeps_the_best_and_is_not_a_new_best(clock, one_a
     win(at, hint=True)  # 1900, below 2000
     text = page_text(at)
     assert "SCORE: 1900" in text
-    assert "Best on Cricket, Novice: 2000" in text
+    assert "Best on Cricket terms, Novice: 2000" in text
     assert "New best!" not in text
 
 
@@ -398,7 +398,7 @@ def test_S14_AC8_a_higher_score_beats_the_best(clock, one_answer):
     click(at, "play_again")
     win(at)  # 2000
     text = page_text(at)
-    assert "Best on Cricket, Novice: 2000" in text
+    assert "Best on Cricket terms, Novice: 2000" in text
     assert "New best!" in text
 
 
@@ -407,7 +407,7 @@ def test_S14_AC8_asking_again_on_the_same_result_does_not_change_the_answer(cloc
     win(at)
     at.run()
     assert "New best!" in page_text(at)
-    assert "Best on Cricket, Novice: 2000" in page_text(at)
+    assert "Best on Cricket terms, Novice: 2000" in page_text(at)
 
 
 def test_S14_AC9_a_loss_shows_no_new_best_no_best_and_no_sentence(clock, one_answer):
@@ -426,7 +426,7 @@ def test_S14_AC9_a_loss_after_a_win_shows_the_old_best_and_no_new_best(clock, on
     lose_novice(at)
     text = page_text(at)
     assert "HITS OVER" in text
-    assert "Best on Cricket, Novice: 2000" in text
+    assert "Best on Cricket terms, Novice: 2000" in text
     assert "New best!" not in text
     assert len(at.code) == 0
 
@@ -439,7 +439,7 @@ def test_S14_AC10_each_level_keeps_its_own_best(clock, one_answer):
         click(at, key)
     win(at)
     text = page_text(at)
-    assert "Best on Cricket, Expert: 3700" in text
+    assert "Best on Cricket terms, Expert: 3700" in text
     assert "New best!" in text
 
 
@@ -451,3 +451,52 @@ def test_S14_AC10_each_topic_keeps_its_own_best(clock, one_answer):
         click(at, key)
     win(at)
     assert "Best on Science, Novice: 2000" in page_text(at)
+
+
+# --- Full topic names on the game and result screens (S11-AC6) --------------
+
+
+@pytest.mark.parametrize(
+    "key,full_name",
+    [
+        ("ads_india", "Indian ads"),
+        ("ads_australia", "Australian ads"),
+        ("ads_international", "International ads"),
+        ("cricket", "Cricket terms"),
+        ("players", "Cricket players"),
+        ("cricket_international", "International cricket"),
+    ],
+)
+def test_S11_AC6_the_game_header_names_the_topic_in_full(clock, one_answer, key, full_name):
+    at = start_game(key, "expert")
+    assert f"{full_name} - Expert" in page_text(at)
+
+
+def test_S11_AC6_the_level_screen_names_the_topic_in_full(clock, one_answer):
+    at = click(click(open_app(), "start"), "topic_ads_australia")
+    assert "Topic: Australian ads" in page_text(at)
+
+
+def test_S11_AC6_the_best_score_and_the_share_line_use_the_full_name(clock, one_answer):
+    at = start_game("cricket_international")
+    click(at, "letter_A")
+    click(at, "letter_B")
+    text = page_text(at)
+    assert "Best on International cricket, Novice: 2000" in text
+    assert [c.value for c in at.code] == [
+        "I scored 2000 on HIT WIT: International cricket, Novice. Can you beat it?"
+    ]
+
+
+def test_S11_AC6_two_sections_with_the_same_short_label_keep_separate_bests(clock, one_answer):
+    at = start_game("cricket_international")  # the International section of cricket
+    click(at, "letter_A")
+    click(at, "letter_B")
+    click(at, "change")
+    for key in ("topic_ads_international", "level_novice"):
+        click(at, key)  # the International section of ads
+    click(at, "letter_A")
+    click(at, "letter_B")
+    text = page_text(at)
+    assert "Best on International ads, Novice: 2000" in text
+    assert "New best!" in text

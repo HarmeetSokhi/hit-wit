@@ -23,7 +23,15 @@ from hitwit.art import (
     clock_svg,
     target_svg,
 )
-from hitwit.flow import MENU_ITEMS, Flow, MenuItem, Screen, playable_topic_keys
+from hitwit.flow import (
+    MENU_ITEMS,
+    Flow,
+    FlowError,
+    MenuItem,
+    Screen,
+    playable_topic_keys,
+    topic_title,
+)
 from hitwit.game import Block, Game, Level, Result
 from hitwit.helptext import help_sections
 from hitwit.session import GameSession
@@ -121,11 +129,11 @@ def _quit(flow: Flow) -> None:
 
 
 def _label_for(key: str) -> str:
-    for item in MENU_ITEMS:
-        for leaf in item.children or (item,):
-            if leaf.key == key:
-                return leaf.label
-    return key
+    """The topic's full name for headings, scores and the share line."""
+    try:
+        return topic_title(key)
+    except FlowError:
+        return key
 
 
 def _answer_picture(blocks: list[Block]) -> None:
@@ -164,14 +172,17 @@ _TILE_MIN_WIDTH = 150  # pixels: tiles reflow from one column on a phone to seve
 _OTHER_TOPICS_HEADING = "More topics"
 _TOPIC_ICONS = {
     "serials": ":material/tv:",
-    "advertisements": ":material/campaign:",
+    "ads_india": ":material/campaign:",
+    "ads_australia": ":material/sell:",
+    "ads_international": ":material/public:",
     "cricket": ":material/sports_cricket:",
     "players": ":material/person:",
+    "cricket_international": ":material/stadium:",
+    "hollywood": ":material/movie:",
+    "bollywood": ":material/music_note:",
     "miscellaneous": ":material/category:",
     "computers": ":material/computer:",
     "science": ":material/science:",
-    "hollywood": ":material/movie:",
-    "bollywood": ":material/music_note:",
 }
 
 
@@ -184,18 +195,38 @@ def _topic_tile(flow: Flow, item: MenuItem) -> None:
     _tile(item.label, f"topic_{item.key}", _TOPIC_ICONS[item.key], flow.pick_topic, (item.key,))
 
 
+def _tile_grid(flow: Flow, items: tuple[MenuItem, ...]) -> None:
+    with st.grid("auto", min_column_width=_TILE_MIN_WIDTH, gap="small"):
+        for item in items:
+            _topic_tile(flow, item)
+
+
+def _group(flow: Flow, heading: str, items: tuple[MenuItem, ...]) -> None:
+    """One bordered group. Plain topics sit in a grid. A section inside it gets its own small heading."""
+    with st.container(border=True):
+        st.subheader(heading)
+        plain: list[MenuItem] = []
+        for item in items:
+            if not item.children:
+                plain.append(item)
+                continue
+            if plain:
+                _tile_grid(flow, tuple(plain))
+                plain = []
+            st.markdown(f"#### {item.label}")
+            _tile_grid(flow, item.children)
+        if plain:
+            _tile_grid(flow, tuple(plain))
+
+
 def _menu(flow: Flow) -> None:
     st.header("Main menu")
-    groups = [(item.label, item.children) for item in MENU_ITEMS if item.children]
+    for item in MENU_ITEMS:
+        if item.children:
+            _group(flow, item.label, item.children)
     loose = tuple(item for item in MENU_ITEMS if not item.children)
     if loose:
-        groups.append((_OTHER_TOPICS_HEADING, loose))
-    for heading, items in groups:
-        with st.container(border=True):
-            st.subheader(heading)
-            with st.grid("auto", min_column_width=_TILE_MIN_WIDTH, gap="small"):
-                for item in items:
-                    _topic_tile(flow, item)
+        _group(flow, _OTHER_TOPICS_HEADING, loose)
     with st.container(horizontal=True):
         st.button("Help", key="help", type="tertiary", icon=":material/help:", on_click=flow.open_help)
         st.button("Exit", key="exit", type="tertiary", icon=":material/logout:", on_click=flow.exit)

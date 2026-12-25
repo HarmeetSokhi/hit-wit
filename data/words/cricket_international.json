@@ -1,0 +1,20 @@
+{
+  "topic": "International cricket",
+  "entries": [
+    {"answer": "The Ashes", "hints": ["A Test series between old rivals", "England versus Australia"]},
+    {"answer": "Lord's", "hints": ["Known as the home of cricket", "A ground in St John's Wood, London"]},
+    {"answer": "MCG", "hints": ["Home of the Boxing Day Test", "Australia's largest stadium, in Melbourne"]},
+    {"answer": "The Gabba", "hints": ["A Test ground in Brisbane", "India ended Australia's long unbeaten run there in 2021"]},
+    {"answer": "Eden Gardens", "hints": ["A historic ground in Kolkata", "Hosted the 1987 World Cup final"]},
+    {"answer": "Baggy Green", "hints": ["Australia's Test cap", "A faded dark green cap that players wear with pride"]},
+    {"answer": "Big Bash League", "hints": ["Australia's T20 competition", "The Sydney Sixers and the Melbourne Stars play in it"]},
+    {"answer": "Border-Gavaskar Trophy", "hints": ["Awarded for Test series between India and Australia", "Named after captains Allan Border and Sunil Gavaskar"]},
+    {"answer": "Boxing Day Test", "hints": ["A Test match that starts on 26 December", "Australia hosts one in Melbourne every year"]},
+    {"answer": "Bodyline", "hints": ["A tactic used in the 1932-33 Ashes", "Fast bowlers aimed at the batter's body"]},
+    {"answer": "Cricket World Cup", "hints": ["Played every four years", "India won it in 1983 and 2011"]},
+    {"answer": "T20 World Cup", "hints": ["The shortest format's world title", "India won the first one, in 2007"]},
+    {"answer": "Indian Premier League", "hints": ["A T20 league that began in 2008", "Mumbai Indians and Chennai Super Kings are two of its teams"]},
+    {"answer": "Sheffield Shield", "hints": ["Australia's first-class competition", "Named after the lord who gave the trophy"]},
+    {"answer": "Proteas", "hints": ["The nickname of the South African team", "Named after a national flower"]}
+  ]
+}

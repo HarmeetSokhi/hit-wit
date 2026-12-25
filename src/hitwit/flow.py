@@ -26,8 +26,13 @@ class FlowError(ValueError):
 @dataclass(frozen=True)
 class MenuItem:
     key: str  # for a playable topic, this is the word file name without ".json"
-    label: str
+    label: str  # what the tile says, which may be short, such as "India"
     children: tuple[MenuItem, ...] = ()
+    title: str | None = None  # the topic's full name, such as "Indian ads"; defaults to the label
+
+    @property
+    def full_title(self) -> str:
+        return self.title or self.label
 
 
 MENU_ITEMS: tuple[MenuItem, ...] = (
@@ -36,9 +41,24 @@ MENU_ITEMS: tuple[MenuItem, ...] = (
         "Entertainment",
         (
             MenuItem("serials", "Serials"),
-            MenuItem("advertisements", "Advertisements"),
-            MenuItem("cricket", "Cricket"),
-            MenuItem("players", "Players"),
+            MenuItem(
+                "advertisements",
+                "Advertisements",
+                (
+                    MenuItem("ads_india", "India", title="Indian ads"),
+                    MenuItem("ads_australia", "Australia", title="Australian ads"),
+                    MenuItem("ads_international", "International", title="International ads"),
+                ),
+            ),
+            MenuItem(
+                "cricket_group",
+                "Cricket",
+                (
+                    MenuItem("cricket", "Terms", title="Cricket terms"),
+                    MenuItem("players", "Players", title="Cricket players"),
+                    MenuItem("cricket_international", "International", title="International cricket"),
+                ),
+            ),
         ),
     ),
     MenuItem("miscellaneous", "Miscellaneous"),
@@ -55,11 +75,25 @@ MENU_ITEMS: tuple[MenuItem, ...] = (
 )
 
 
+def _leaves(items: tuple[MenuItem, ...]) -> list[MenuItem]:
+    """Every playable entry in menu order: the items that hold no further items."""
+    found: list[MenuItem] = []
+    for item in items:
+        found.extend(_leaves(item.children) if item.children else [item])
+    return found
+
+
 def playable_topic_keys() -> tuple[str, ...]:
-    """Keys of every topic the player can pick (menu entries without sub-topics)."""
-    return tuple(
-        leaf.key for item in MENU_ITEMS for leaf in (item.children or (item,))
-    )
+    """Keys of every topic the player can pick."""
+    return tuple(leaf.key for leaf in _leaves(MENU_ITEMS))
+
+
+def topic_title(key: str) -> str:
+    """The full name of a playable topic, such as "Indian ads"."""
+    for leaf in _leaves(MENU_ITEMS):
+        if leaf.key == key:
+            return leaf.full_title
+    raise FlowError(f"'{key}' is not a playable topic")
 
 
 class Flow:

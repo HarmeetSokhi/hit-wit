@@ -71,26 +71,38 @@ def test_S11_AC1_the_menu_shows_the_five_topic_areas():
 
 
 def buttons_under_each_heading(at) -> dict[str, list[str]]:
-    """Group the menu's button keys by the heading above them, in screen order."""
+    """Group the menu's button keys by the heading above them, in screen order.
+
+    A group heading is a subheader. A section inside a group is a "####" heading, and its
+    buttons are listed under "Group / Section".
+    """
     groups: dict[str, list[str]] = {}
-    current = None
+    group = section = None
     for element in at.main:
         if element.type == "subheader":
-            current = element.value
-            groups[current] = []
-        elif element.type == "button" and current is not None:
-            groups[current].append(element.key)
+            group, section = element.value, None
+            groups[group] = []
+        elif element.type == "markdown" and element.value.startswith("#### "):
+            section = element.value[5:]
+            groups[f"{group} / {section}"] = []
+        elif element.type == "button" and group is not None:
+            groups[group if section is None else f"{group} / {section}"].append(element.key)
     return groups
 
 
-def test_ADR0008_the_menu_has_three_open_groups_with_headings():
+def test_ADR0009_the_menu_has_groups_and_sections_with_headings():
     at = click(open_app(), "start")
     assert buttons_under_each_heading(at) == {
-        "Entertainment": [
-            "topic_serials",
-            "topic_advertisements",
+        "Entertainment": ["topic_serials"],
+        "Entertainment / Advertisements": [
+            "topic_ads_india",
+            "topic_ads_australia",
+            "topic_ads_international",
+        ],
+        "Entertainment / Cricket": [
             "topic_cricket",
             "topic_players",
+            "topic_cricket_international",
         ],
         "Movies": ["topic_hollywood", "topic_bollywood"],
         "More topics": [
@@ -129,13 +141,21 @@ def test_ADR0008_the_level_choices_are_icon_tiles_outside_stacking_columns():
     }
 
 
-def test_S11_AC2_entertainment_sub_topics_are_buttons_with_their_labels():
+def test_S11_AC2_the_sections_are_buttons_with_short_labels():
     at = click(open_app(), "start")
     labels = {b.key: b.label for b in at.button}
     assert labels["topic_serials"] == "Serials"
-    assert labels["topic_advertisements"] == "Advertisements"
-    assert labels["topic_cricket"] == "Cricket"
-    assert labels["topic_players"] == "Players"
+    assert [labels[k] for k in ("topic_ads_india", "topic_ads_australia", "topic_ads_international")] == [
+        "India",
+        "Australia",
+        "International",
+    ]
+    assert [labels[k] for k in ("topic_cricket", "topic_players", "topic_cricket_international")] == [
+        "Terms",
+        "Players",
+        "International",
+    ]
+    assert [labels[k] for k in ("topic_hollywood", "topic_bollywood")] == ["Hollywood", "Bollywood"]
 
 
 def test_S11_AC3_picking_a_topic_opens_the_level_screen():
