@@ -475,3 +475,125 @@ def test_S13_AC7_wrapped_hidden_letters_never_leak():
 def test_S13_AC7_the_description_still_counts_the_letters_once():
     blocks = blocks_of("Dilwale Dulhania Le Jayenge")
     assert blocks_alt(blocks) == "0 of 24 letters found"
+
+
+# --- A 3D feel for the target and the arrow (S10-AC1) ----------------------
+
+
+def element_order(root: ET.Element) -> list[ET.Element]:
+    return list(root.iter())
+
+
+def first_index(root: ET.Element, tag: str, css_class: str) -> int:
+    for i, el in enumerate(element_order(root)):
+        if el.tag == f"{SVG_NS}{tag}" and css_class in (el.get("class") or "").split():
+            return i
+    raise AssertionError(f"no {tag}.{css_class}")
+
+
+def last_index(root: ET.Element, tag: str, css_class: str) -> int:
+    found = [
+        i
+        for i, el in enumerate(element_order(root))
+        if el.tag == f"{SVG_NS}{tag}" and css_class in (el.get("class") or "").split()
+    ]
+    assert found, f"no {tag}.{css_class}"
+    return found[-1]
+
+
+def test_S10_AC1_every_gradient_and_filter_the_picture_uses_is_defined():
+    svg = target_svg()
+    root = parse(svg)
+    defined = {el.get("id") for el in root.iter() if el.get("id")}
+    used = set(re.findall(r"url\(#([^)]+)\)", svg))
+    assert used, "the 3D look should use gradients"
+    assert used <= defined, used - defined
+
+
+def test_S10_AC1_the_board_has_a_cast_shadow_and_a_thick_edge_behind_the_rings():
+    root = parse(target_svg())
+    rings = find_all(root, "circle", "ring")
+    shadow = find_all(root, "circle", "shadow")
+    edge = find_all(root, "circle", "edge")
+    assert len(shadow) == 1 and len(edge) == 1
+    # The edge peeks out down and to the right, so the board reads as a thick disc.
+    assert float(edge[0].get("cx")) > float(rings[0].get("cx"))
+    assert float(edge[0].get("cy")) > float(rings[0].get("cy"))
+    assert edge[0].get("r") == rings[0].get("r")
+    # The shadow falls further away than the edge.
+    assert float(shadow[0].get("cy")) > float(edge[0].get("cy"))
+
+
+def test_S10_AC1_the_layers_are_drawn_back_to_front():
+    root = parse(target_svg())
+    order = [
+        first_index(root, "circle", "shadow"),
+        first_index(root, "circle", "edge"),
+        first_index(root, "circle", "ring"),
+        last_index(root, "circle", "ring"),
+        first_index(root, "circle", "sheen"),
+        first_index(root, "ellipse", "gloss"),
+        first_index(root, "g", "arrow"),
+    ]
+    assert order == sorted(order) and len(set(order)) == len(order)
+
+
+def test_S10_AC1_a_soft_sheen_covers_exactly_the_board():
+    root = parse(target_svg())
+    ring = find_all(root, "circle", "ring")[0]
+    sheen = find_all(root, "circle", "sheen")[0]
+    assert (sheen.get("cx"), sheen.get("cy"), sheen.get("r")) == (ring.get("cx"), ring.get("cy"), ring.get("r"))
+    assert sheen.get("fill").startswith("url(#")
+
+
+def test_S10_AC1_the_ring_colours_stay_solid_so_the_rings_read_clearly():
+    for ring in find_all(parse(target_svg()), "circle", "ring"):
+        assert re.fullmatch(r"#[0-9a-fA-F]{6}", ring.get("fill"))
+
+
+def test_S10_AC1_the_shaft_is_shaded_like_a_round_rod_and_has_a_highlight():
+    root = parse(target_svg())
+    shaft = find_all(root, "line", "shaft")[0]
+    assert shaft.get("stroke").startswith("url(#")
+    shine = find_all(root, "line", "shaft-shine")
+    assert len(shine) == 1
+    # The highlight runs along the upper edge of the rod.
+    assert float(shine[0].get("y1")) < float(shaft.get("y1"))
+
+
+def test_S10_AC1_the_arrow_casts_its_own_shadow_and_carries_it_in_flight():
+    root = parse(target_svg())
+    arrow = find_all(root, "g", "arrow")[0]
+    shadows = [el for el in arrow.iter(f"{SVG_NS}line") if "arrow-shadow" in (el.get("class") or "").split()]
+    assert len(shadows) == 1
+    shaft = find_all(root, "line", "shaft")[0]
+    assert float(shadows[0].get("y1")) > float(shaft.get("y1"))
+    assert len(arrow.findall(f"{SVG_NS}animateTransform")) == 1  # the shadow moves with the arrow
+
+
+def test_S10_AC1_the_arrowhead_has_a_light_face_and_a_shaded_face():
+    root = parse(target_svg())
+    head = find_all(root, "polygon", "arrowhead")[0]
+    shade = find_all(root, "polygon", "arrowhead-shade")
+    assert len(shade) == 1
+    assert head.get("fill").startswith("url(#")
+
+
+def test_S10_AC1_the_tail_has_two_fletching_vanes_above_and_below_the_shaft():
+    root = parse(target_svg())
+    shaft = find_all(root, "line", "shaft")[0]
+    middle_y = float(shaft.get("y1"))
+    middle_x = (float(shaft.get("x1")) + float(shaft.get("x2"))) / 2
+    vanes = find_all(root, "polygon", "vane")
+    assert len(vanes) == 2
+    for vane in vanes:
+        points = [tuple(map(float, p.split(","))) for p in vane.get("points").split()]
+        assert all(x > middle_x for x, _ in points)  # near the tail
+    ys = [sum(float(p.split(",")[1]) for p in v.get("points").split()) / 4 for v in vanes]
+    assert min(ys) < middle_y < max(ys)  # one above, one below
+
+
+def test_S10_AC1_the_3d_picture_is_still_safe_and_the_same_every_time():
+    svg = target_svg()
+    assert_safe(svg)
+    assert svg == target_svg()

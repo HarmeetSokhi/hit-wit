@@ -45,34 +45,75 @@ _RING_STEP = 8
 
 
 def target_svg() -> str:
-    """A dart target of ten concentric rings, hit in the bullseye by a flying arrow."""
+    """A 3D dart target of ten concentric rings, hit in the bullseye by a flying arrow.
+
+    The depth comes from layers, drawn back to front: a soft cast shadow, a thick wooden edge
+    that peeks out down and to the right, the flat-coloured rings, a sheen and a gloss that
+    light the board from the top left, and then the arrow with its own shading and shadow.
+    """
     cx, cy = _TARGET_CENTRE
     rings = "".join(
         f'<circle class="ring" cx="{cx}" cy="{cy}" r="{_OUTER_RADIUS - i * _RING_STEP}" '
         f'fill="{colour}" stroke="#000000" stroke-width="1"/>'
         for i, colour in enumerate(_RING_COLOURS)
     )
+    defs = (
+        "<defs>"
+        '<radialGradient id="hw-sheen" cx="0.3" cy="0.28" r="0.85">'
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>'
+        '<stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>'
+        '<stop offset="1" stop-color="#000000" stop-opacity="0.38"/>'
+        "</radialGradient>"
+        f'<linearGradient id="hw-shaft" gradientUnits="userSpaceOnUse" x1="0" y1="{cy - 3}" x2="0" y2="{cy + 3}">'
+        '<stop offset="0" stop-color="#b08a5f"/><stop offset="0.5" stop-color="#6b4a2b"/>'
+        '<stop offset="1" stop-color="#2f1f10"/></linearGradient>'
+        f'<linearGradient id="hw-head" gradientUnits="userSpaceOnUse" x1="0" y1="{cy - 9}" x2="0" y2="{cy + 9}">'
+        '<stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/></linearGradient>'
+        '<filter id="hw-soft" filterUnits="userSpaceOnUse" x="-300" y="-50" width="1000" height="320">'
+        '<feGaussianBlur stdDeviation="3"/></filter>'
+        "</defs>"
+    )
+    board = (
+        f'<circle class="shadow" cx="{cx + 13}" cy="{cy + 18}" r="{_OUTER_RADIUS}" fill="#000000" '
+        'opacity="0.28" filter="url(#hw-soft)"/>'
+        f'<circle class="edge" cx="{cx + 5}" cy="{cy + 6}" r="{_OUTER_RADIUS}" fill="#5b3a1e" '
+        'stroke="#2e1d0e" stroke-width="2"/>'
+        f"{rings}"
+        f'<circle class="sheen" cx="{cx}" cy="{cy}" r="{_OUTER_RADIUS}" fill="url(#hw-sheen)"/>'
+        f'<ellipse class="gloss" cx="{cx - 28}" cy="{cy - 38}" rx="30" ry="13" '
+        f'transform="rotate(-35 {cx - 28} {cy - 38})" fill="#ffffff" opacity="0.18"/>'
+    )
     tail = 320
+    vane_top = f"{tail - 30},{cy - 2} {tail - 4},{cy - 2} {tail + 8},{cy - 14} {tail - 18},{cy - 14}"
+    vane_bottom = f"{tail - 30},{cy + 2} {tail - 4},{cy + 2} {tail + 8},{cy + 14} {tail - 18},{cy + 14}"
     arrow = (
         '<g class="arrow">'
         '<animateTransform attributeName="transform" type="translate" '
         'from="230 0" to="0 0" dur="0.9s" fill="freeze"/>'
+        f'<line class="arrow-shadow" x1="{tail}" y1="{cy + 9}" x2="{cx + 6}" y2="{cy + 9}" '
+        'stroke="#000000" stroke-width="5" opacity="0.25" filter="url(#hw-soft)"/>'
+        f'<polygon class="vane" points="{vane_top}" fill="#e23a3a"/>'
+        f'<polygon class="vane" points="{vane_bottom}" fill="#a51f1f"/>'
         f'<line class="shaft" x1="{tail}" y1="{cy}" x2="{cx}" y2="{cy}" '
-        'stroke="#3b2a1a" stroke-width="4"/>'
+        'stroke="url(#hw-shaft)" stroke-width="5" stroke-linecap="round"/>'
+        f'<line class="shaft-shine" x1="{tail - 6}" y1="{cy - 1.4}" x2="{cx + 24}" y2="{cy - 1.4}" '
+        'stroke="#ffffff" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>'
         f'<polygon class="arrowhead" points="{cx},{cy} {cx + 22},{cy - 9} {cx + 22},{cy + 9}" '
-        'fill="#555555"/>'
+        'fill="url(#hw-head)"/>'
+        f'<polygon class="arrowhead-shade" points="{cx},{cy} {cx + 22},{cy} {cx + 22},{cy + 9}" '
+        'fill="#000000" opacity="0.28"/>'
         + "".join(
             f'<line class="feather" x1="{x}" y1="{cy}" x2="{x + 12}" y2="{cy + dy}" '
-            'stroke="#d62828" stroke-width="3"/>'
+            'stroke="#ffffff" stroke-width="1" opacity="0.35"/>'
             for x in (tail - 10, tail)
             for dy in (-11, 11)
         )
         + "</g>"
     )
     return (
-        f'<svg {_NS} viewBox="0 0 340 180" role="img">'
+        f'<svg {_NS} viewBox="0 0 340 200" role="img">'
         f"<title>{TARGET_ALT}</title>"
-        f"{rings}{arrow}</svg>"
+        f"{defs}{board}{arrow}</svg>"
     )
 
 
